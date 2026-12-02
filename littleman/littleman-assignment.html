@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fff9e9"><title>Littleman · Module 6 coding lab</title>
+<style>:root {
+  color-scheme: light;
+  --paper: #fff9e9;
+  --ink: #141923;
+  --blue: #283cb6;
+  --red: #a03924;
+  --line: #b4afa0;
+  --sans: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --serif: "Baskervville", Baskerville, "Times New Roman", serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); scroll-padding-top: 1rem; }
+body { margin: 0; color: var(--ink); font: 17px/1.55 var(--sans); }
+.sheet { max-width: 1200px; margin: auto; padding: 0 clamp(1rem, 4.4vw, 4rem); }
+.skip { position: fixed; left: .5rem; top: -5rem; background: white; padding: .6rem; z-index: 2; }
+.skip:focus { top: .5rem; }
+a { color: var(--blue); text-underline-offset: .17em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid #cc5909; outline-offset: 3px; }
+.mast, footer { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem 2rem; flex-wrap: wrap; }
+.mast { border-top: .46rem solid var(--ink); border-bottom: 1px solid var(--ink); padding: .85rem 0; }
+.mast span, .kind, footer { font: 600 .75rem/1.45 var(--mono); letter-spacing: .07em; }
+.mast b { color: var(--red); padding: 0 .38rem; }
+.mast nav { display: flex; gap: 1.2rem; font-size: .87rem; }
+.mast nav a, footer a { color: var(--ink); }
+.cover { display: grid; grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr); gap: clamp(1rem,4vw,4rem); align-items: center; padding: clamp(1.6rem,4vw,3.6rem) 0; }
+h1,h2,h3,p,figure { margin: 0; }
+h1 { font-family: var(--serif); font-size: clamp(4.1rem,10.5vw,8.7rem); font-weight: 600; line-height: .98; letter-spacing: -.065em; }
+.fullstop { color: var(--red); }
+.subtitle { margin-top: .7rem; font: italic 500 clamp(1.8rem,4.3vw,3.55rem)/1.03 var(--serif); letter-spacing: -.045em; }
+.cover-fig { background: var(--blue); color: var(--paper); width: 100%; max-width: 390px; justify-self: end; }
+figure svg { width: 100%; display: block; height: auto; font-family: var(--mono); }
+.cover-fig figcaption { padding: .6rem .9rem .8rem; border-top: 1px solid #9da7df; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .48rem; font: .75rem/1.4 var(--mono); }
+button, select { font-family: var(--mono); cursor: pointer; }
+.board-controls { display: flex; gap: .4rem; }
+.board-controls button { border: 1px solid var(--paper); background: transparent; color: var(--paper); padding: .35rem .55rem; font-size: .76rem; }
+.board-controls #board-step { background: var(--paper); color: var(--blue); }
+.board-controls button:disabled { opacity: .52; cursor: default; }
+.brief { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(1rem,4vw,4rem); padding: 1.35rem 0 1.65rem; border-top: 3px solid var(--ink); }
+.brief > :first-child { font: 500 clamp(1.25rem,2.2vw,1.65rem)/1.27 var(--serif); }
+.brief > :nth-child(2) { font-size: .95rem; }
+.chapter { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1.38fr); gap: clamp(1rem,3vw,2.9rem); padding: 2rem 0 2.2rem; border-top: 1px solid var(--ink); }
+h2, h3 { font-family: var(--serif); letter-spacing: -.045em; line-height: 1.02; font-weight: 600; }
+h2 { font-size: clamp(2.1rem,4.35vw,3.5rem); max-width: 11em; }
+h3 { font-size: clamp(1.9rem,3.4vw,2.8rem); }
+.body-copy > * + *, .task-body > div > * + * { margin-top: .9rem; }
+.body-copy { max-width: 78ch; }
+.body-copy li + li { margin-top: .7rem; }
+.body-copy ul { padding-left: 1.2rem; }
+.body-copy li::marker { color: var(--red); }
+code, pre { font-family: var(--mono); }
+code { font-size: .86em; overflow-wrap: anywhere; }
+pre { background: #f0ecdc; border-left: 3px solid var(--blue); padding: .65rem 1rem; line-height: 1.25; width: fit-content; min-width: 8rem; }
+pre code { font-size: 1em; }
+.repo-layout { max-width: 100%; overflow-x: auto; }
+.task-intro { border-top: 4px solid var(--blue); padding-bottom: 1.4rem; }
+.task { padding: 1.4rem 0 1.75rem; border-top: 1px solid var(--line); }
+.task-head { display: flex; gap: .7rem; align-items: baseline; flex-wrap: wrap; margin-bottom: 1rem; }
+.kind { order: 2; color: var(--red); text-transform: uppercase; }
+.task-body { display: grid; grid-template-columns: minmax(0,1.07fr) minmax(0,1fr); gap: clamp(1rem,4vw,4rem); align-items: start; }
+.plate { margin: .25rem 0 .6rem; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); background: #f5f0e0; }
+.plate svg { max-height: 210px; }
+.plate figcaption { padding: .6rem .8rem; border-top: 1px dotted #878775; font: .81rem/1.55 var(--mono); }
+.plate select { background: var(--paper); color: var(--ink); padding: .13rem .2rem; border: 1px solid var(--ink); font-size: .85rem; }
+.plate output { display: block; margin-top: .35rem; color: var(--blue); font-weight: bold; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; text-align: left; }
+th,td { text-align: left; border-bottom: 1px solid var(--line); padding: .48rem .5rem .48rem 0; vertical-align: top; }
+th { border-bottom: 1.5px solid var(--ink); font: 600 .78rem/1.3 var(--mono); }
+#assessment td:nth-child(2) { color: var(--blue); font: 600 1.25rem/1.3 var(--mono); }
+footer { padding: .85rem 0 2.3rem; border-top: 3px solid var(--ink); }
+@media (max-width: 720px) {
+  .cover { grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: 1rem; }
+  .cover h1 { font-size: clamp(3.5rem,10vw,5rem); }
+  .chapter { grid-template-columns: 1fr; gap: .9rem; }
+  h2 { max-width: none; }
+  .task-body { gap: 1rem; }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  .mast { gap: .55rem; }
+  .mast nav { gap: .75rem; }
+  .cover, .brief, .task-body { grid-template-columns: 1fr; }
+  .cover { gap: 1.35rem; }
+  .cover h1 { font-size: clamp(4.4rem,18vw,6rem); }
+  .subtitle br { display: none; }
+  .cover-fig { justify-self: start; }
+  .cover-fig svg { max-height: 210px; }
+  .brief { gap: 1rem; }
+  .chapter { padding: 1.5rem 0; }
+  .task { padding: 1.2rem 0; }
+}
+@media print {
+  :root, html { background: white; }
+  body { font-size: 10pt; }
+  .sheet { padding: 0; }
+  .cover { grid-template-columns: 1.5fr 1fr; padding: 1rem 0; }
+  .cover h1 { font-size: 60pt; }
+  .subtitle { font-size: 24pt; }
+  .cover-fig { print-color-adjust: exact; }
+  .cover-fig svg { max-height: 145pt; }
+  .chapter { display: block; padding: .7rem 0; }
+  h2 { margin-bottom: .55rem; font-size: 23pt; }
+  h3 { font-size: 18pt; }
+  h2,h3 { break-after: avoid; }
+  figure,pre,tr { break-inside: avoid; }
+  .board-controls, .mast nav, .skip, footer a { display: none; }
+}
+</style></head><body><a class="skip" href="#brief">Skip to assignment</a>
+<div class="sheet"><header class="mast"><span>AI CODING <b>/</b> MODULE 6</span><nav aria-label="Assignment"><a href="#workflow">Workflow</a><a href="#runner">Runner</a><a href="#boards">Boards</a><a href="#assessment">Assessment</a></nav></header>
+<main><section class="cover" aria-labelledby="title"><div><h1 id="title">Littleman<span class="fullstop">.</span></h1><p class="subtitle">Build an observable <br>AI coding workflow.</p></div>
+<figure class="cover-fig"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="board-title board-desc" viewBox="0 0 354 258"><title id="board-title">Step through a Littleman room</title><desc id="board-desc">The worker starts at @, walks right onto 4, follows v down and &lt; left, then halts on H.</desc><defs><pattern id="draft" patternUnits="userSpaceOnUse" width="16" height="16"><path d="M0 0H16M0 0V16" stroke="#ffffff" opacity=".12" fill="none"/></pattern></defs><rect x="0" y="0" width="354" height="258" fill="url(#draft)" stroke="none" /><text x="18" y="27" font-size="12" fill="#fff9e9" text-anchor="start" letter-spacing="2">STEP THROUGH THE ROOM</text><path d="M18 39H336" fill="none" stroke="#fff9e9" stroke-width="0.8" /><rect x="111.5" y="97.5" width="44" height="44" fill="#ffc449" stroke="none" id="cursor"/><rect x="69" y="55" width="43" height="43" fill="none" stroke="#7483d4" stroke-width=".55"/><text x="90.5" y="86" font-size="29" fill="#fff9e9" text-anchor="middle" id="tile-0-0" font-weight="700">+</text><rect x="112" y="55" width="43" height="43" fill="none" stroke="#7483d4" stroke-width=".55"/><text x="133.5" y="86" font-size="29" fill="#fff9e9" text-anchor="middle" id="tile-1-0" font-weight="700">-</text><rect x="155" y="55" width="43" height="43" fill="none" stroke="#7483d4" stroke-width=".55"/><text x="176.5" y="86" font-size="29" fill="#fff9e9" text-anchor="middle" id="tile-2-0" font-weight="700">-</text><rect x="198" y="55" width="43" height="43" fill="none" stroke="#7483d4" stroke-width=".55"/><text x="219.5" y="86" font-size="29" fill="#fff9e9" text-anchor="middle" id="tile-3-0" font-weight="700">-</text><rect x="241" y="55" width="43" height="43" fill="none" stroke="#7483d4" stroke-width=".55"/><text x="262.5" y="86" font-size="29" fill="#fff9e9" text-anchor="middle" id="tile-4-0" font-weight="700">+</text><rect x="69" y="98" width="43" height="43" fill="none" stroke="#7483d4" stroke-width=".55"/><text x="90.5" y="129" font-size="29" fill="#fff9e9" text-anchor="middle" id="tile-0-1" font-weight="700">|</text><rect x="112" y="98" width="43" height="43" fill="none" stroke="#7483d4" stroke-width=".55"/><text x="133.5" y="129" font-size="29" fill="#141923" text-anchor="middle" id="tile-1-1" font-weight="700">@</text><rect x="155" y="98" width="43" height="43" fill="none" stroke="#7483d4" stroke-width=".55"/><text x="176.5" y="129" font-size="29" fill="#fff9e9" text-anchor="middle" id="tile-2-1" font-weight="700">4</text><rect x="198" y="98" width="43" height="43" fill="none" stroke="#7483d4" stroke-width=".55"/><text x="219.5" y="129" font-size="29" fill="#fff9e9" text-anchor="middle" id="tile-3-1" font-weight="700">v</text><rect x="241" y="98" width="43" height="43" fill="none" stroke="#7483d4" stroke-width=".55"/><text x="262.5" y="129" font-size="29" fill="#fff9e9" text-anchor="middle" id="tile-4-1" font-weight="700">|</text><rect x="69" y="141" width="43" height="43" fill="none" stroke="#7483d4" stroke-width=".55"/><text x="90.5" y="172" font-size="29" fill="#fff9e9" text-anchor="middle" id="tile-0-2" font-weight="700">|</text><rect x="112" y="141" width="43" height="43" fill="none" stroke="#7483d4" stroke-width=".55"/><text x="133.5" y="172" font-size="29" fill="#fff9e9" text-anchor="middle" id="tile-1-2" font-weight="700"> </text><rect x="155" y="141" width="43" height="43" fill="none" stroke="#7483d4" stroke-width=".55"/><text x="176.5" y="172" font-size="29" fill="#fff9e9" text-anchor="middle" id="tile-2-2" font-weight="700">H</text><rect x="198" y="141" width="43" height="43" fill="none" stroke="#7483d4" stroke-width=".55"/><text x="219.5" y="172" font-size="29" fill="#fff9e9" text-anchor="middle" id="tile-3-2" font-weight="700">&lt;</text><rect x="241" y="141" width="43" height="43" fill="none" stroke="#7483d4" stroke-width=".55"/><text x="262.5" y="172" font-size="29" fill="#fff9e9" text-anchor="middle" id="tile-4-2" font-weight="700">|</text><rect x="69" y="184" width="43" height="43" fill="none" stroke="#7483d4" stroke-width=".55"/><text x="90.5" y="215" font-size="29" fill="#fff9e9" text-anchor="middle" id="tile-0-3" font-weight="700">+</text><rect x="112" y="184" width="43" height="43" fill="none" stroke="#7483d4" stroke-width=".55"/><text x="133.5" y="215" font-size="29" fill="#fff9e9" text-anchor="middle" id="tile-1-3" font-weight="700">-</text><rect x="155" y="184" width="43" height="43" fill="none" stroke="#7483d4" stroke-width=".55"/><text x="176.5" y="215" font-size="29" fill="#fff9e9" text-anchor="middle" id="tile-2-3" font-weight="700">-</text><rect x="198" y="184" width="43" height="43" fill="none" stroke="#7483d4" stroke-width=".55"/><text x="219.5" y="215" font-size="29" fill="#fff9e9" text-anchor="middle" id="tile-3-3" font-weight="700">-</text><rect x="241" y="184" width="43" height="43" fill="none" stroke="#7483d4" stroke-width=".55"/><text x="262.5" y="215" font-size="29" fill="#fff9e9" text-anchor="middle" id="tile-4-3" font-weight="700">+</text></svg><figcaption><div class="board-state" id="board-state" aria-live="polite">Start · facing east · hand 0</div><div class="board-controls"><button type="button" id="board-step">Step →</button><button type="button" id="board-reset">Reset</button></div></figcaption></figure></section>
+<section class="brief" id="brief"><div><p><strong>This is an individual assignment.</strong> Create your own workflow plugin, use it to build a local Littleman runner with a visualizer, then direct your coding agent to solve four puzzles using that workflow. <strong>Triangle is the practice run. Reverse a List, Memory, and Matrix Multiply are the graded puzzles.</strong></p>
+</div><div><p>The learning objective is to delegate a complex engineering task, observe what the coding agent does, and decide from evidence whether to intervene or accept its work. The four boards run in the original Littleman language. Its interactive textbook lets you step through a board and watch what happens in each room. <a href="https://icfpcontest2026.com/textbook">Littleman textbook</a> · <a href="https://icfpcontest2026.com/language-reference">Language reference</a></p>
+</div></section>
+<section class="chapter" id="workflow"><h2>Step 1. Create your plugin marketplace, workflow, and skills</h2><div class="body-copy"><p>Clone your assigned repository, <code>KSE-AI-Agentic-School/asmt2-&lt;handle&gt;</code>, using your GitHub handle in place of <code>&lt;handle&gt;</code>. Start with the root README. The assignment brief, illustrated HTML guide, and public test cases are already in the <code>littleman/</code> directory. Use this repository for all three steps. Put the marketplace at the repository root, your workflow plugin under <code>plugins/&lt;name&gt;/</code>, and the target project under <code>littleman/</code>. Choose your own plugin name.</p>
+<pre class="repo-layout"><code>asmt2-&lt;handle&gt;/
+├── README.md
+├── .claude-plugin/
+│   └── marketplace.json
+├── plugins/
+│   └── &lt;name&gt;/
+│       ├── .claude-plugin/
+│       │   └── plugin.json
+│       └── skills/
+│           └── &lt;skill-name&gt;/
+│               └── SKILL.md
+└── littleman/
+    ├── ai-coding-workflow-assignment.md
+    ├── littleman-assignment.html
+    └── littleman-public-cases.json</code></pre>
+<p>Point the marketplace entry in <code>.claude-plugin/marketplace.json</code> to <code>./plugins/&lt;name&gt;</code>. Commit and push your marketplace, plugin, and skills, then clone the same <code>asmt2-&lt;handle&gt;</code> repository into a new directory. This second clone is your <strong>fresh target checkout</strong>. From its <code>littleman/</code> directory, add the repository root (<code>..</code>) as the marketplace, install your plugin, and invoke its workflow on the runner brief in Step 2. Reuse that installed workflow for Step 3.</p>
+<p>Your workflow should let an agent inspect the task, plan a change, implement it, run checks, and decide what to do with the results. State when it should retry, when it can finish, and when it needs a human decision. You can use one agent or several.</p>
+</div></section>
+<section class="chapter" id="runner"><h2>Step 2. Build a local Littleman runner with visualization</h2><div class="body-copy"><p>Work in <code>littleman/</code>. Use your installed workflow to build an interpreter that parses a Littleman board and executes it tick by tick. Build a visualizer that lets you follow that same execution on the board. Give your agent a local command that accepts a path to a standard <code>.man</code> file and a test case. A second command or a batch mode should run the public cases in one go. Choose the implementation language and CLI syntax, and document the exact commands.</p>
+<figure class="plate"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="runner-title runner-desc" viewBox="0 0 460 169"><title id="runner-title">Round handling in the local runner</title><desc id="runner-desc">Input reaches the board through the interpreter. The harness compares integers from the output room with its expected stream before releasing the next round.</desc><rect x="10" y="56" width="111" height="42" fill="#fff9e9" stroke="#141923" /><text x="65.5" y="82" font-size="13" fill="#141923" text-anchor="middle" >Board + input</text><rect x="155" y="56" width="136" height="42" fill="#283cb6" stroke="#141923" /><text x="223" y="82" font-size="13" fill="#fff9e9" text-anchor="middle" >Interpreter</text><rect x="325" y="56" width="125" height="42" fill="#fff9e9" stroke="#141923" /><text x="387.5" y="82" font-size="13" fill="#141923" text-anchor="middle" >Output room</text><path d="M121 77H152m-5 -4 5 4 -5 4" fill="none" stroke="#141923" stroke-width="1.8" /><path d="M291 77H322m-5 -4 5 4 -5 4" fill="none" stroke="#141923" stroke-width="1.8" /><path d="M388 98v34H65v-31" fill="none" stroke="#283cb6" stroke-width="1.7" /><path d="M60 107l5-6 5 6" fill="none" stroke="#283cb6" stroke-width="1.7" /><text x="230" y="152" font-size="13" fill="#283cb6" text-anchor="middle" >Compare output → release next round</text><text x="10" y="29" font-size="12" fill="#525867" text-anchor="start" >CURRENT ROUND</text><text x="450" y="29" font-size="12" fill="#525867" text-anchor="end" >SAME MACHINE</text></svg><figcaption>The harness owns the expected output. The board keeps its state between rounds.</figcaption></figure><ul>
+<li><strong>Execute the board.</strong> Preserve its ASCII layout. Implement the room, worker, instruction, pipe, and integer I/O behavior needed by your four boards. The same interpreter must also run other boards that use those features. Document supported instructions and report unsupported ones clearly.</li>
+<li><strong>Visualize execution on the board.</strong> Show the original two-dimensional layout and let the reviewer advance one tick at a time. Show each worker’s position, direction, and held values, and make it possible to inspect values moving through a pipe. A terminal view or a local graphical interface is fine. Feed it the same interpreter state used by the command-line runner.</li>
+<li><strong>Separate execution from checking.</strong> The interpreter receives the board and the current input. It produces integers at the output room. The test harness holds expected outputs, compares them with the emitted stream, and releases input for later rounds. Start each test case from a fresh machine and preserve machine state between rounds of that case.</li>
+<li><strong>Give the agent actionable feedback.</strong> Report the case, round, expected and actual output, tick count, and reason the run stopped. Make wrong output, an invalid board, and a configured tick limit distinguishable. A failing check must produce a nonzero exit status. The runner must work locally after setup, including with the network disconnected.</li>
+<li><strong>Check the interpreter independently.</strong> Step small original-language boards in the contest editor, then run those same boards locally. Record at least one comparison that exercises movement or arithmetic and one that exercises a pipe. A board and an interpreter built together can accidentally agree on the same mistake. <a href="https://icfpcontest2026.com/grading">Contest grading and rounds</a></li>
+</ul>
+<p>For a first check, step through this board in your visualizer. The worker starts facing right, loads <code>4</code> into its main hand, then halts on <code>H</code>. Its output stream is empty because the board contains no output room.</p>
+<pre><code class="language-text">+---+
+|@4H|
++---+
+</code></pre>
+</div></section>
+<section id="boards"><div class="chapter task-intro"><h2>Step 3. Use your workflow to solve the four tasks with a coding agent</h2><div class="body-copy"><p>Give your coding agent each task brief in the order below. Invoke the plugin you built in Step 1 and have the agent design a board, execute it with your Step 2 runner, and check its output. Save one general-purpose <code>.man</code> board per task under <code>littleman/</code>, alongside the target project’s specifications and public test cases. Use the worked examples below to check your understanding. For grading, the instructor runs your submitted board in a reference interpreter on the contest’s published test cases and on fresh course-private cases within the same input bounds. Triangle is required practice worth <strong>0 points</strong>. Each of the other three tasks is worth <strong>25 points</strong> for a verified solution and the observed agent run that produced it. See <a href="#how-board-scoring-works">How board scoring works</a>.</p>
+<p><strong>Use the <a href="littleman-public-cases.json">public test cases (JSON)</a> included in your checkout.</strong> The file contains 6 Triangle practice cases, 8 Reverse a List cases, 7 Memory cases, and 7 Matrix Multiply cases. Each task key (<code>triangle</code>, <code>reverse-a-list</code>, <code>memory</code>, or <code>matmul</code>) maps to named cases. Each case has a <code>rounds</code> array, and each round contains integer arrays named <code>in</code> and <code>out</code>. Start a fresh machine per case and feed its rounds in order. The instructor also runs 8 private cases for each graded board.</p>
+</div></div>
+<article id="triangle" class="task"><div class="task-head"><span class="kind">Practice · 0 points</span><h3>Triangle</h3></div><div class="task-body"><div><p>Read one integer <code>n</code> from 0 through 1000 and output the sum from 1 through <code>n</code>. Start with <code>4 → 10</code>, then check <code>0 → 0</code>. Use Triangle to rehearse the whole workflow. Give the agent the brief and inspect the local test results it uses to declare success. <a href="https://icfpcontest2026.com/problems/triangle">Triangle</a></p>
+</div><figure class="plate"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tri-title tri-desc" viewBox="0 0 360 153"><title id="tri-title">The fourth triangular number</title><desc id="tri-desc">Four rows of one, two, three and four counters make ten.</desc><circle cx="36" cy="34" r="9" fill="#283cb6"/><circle cx="36" cy="62" r="9" fill="#283cb6"/><circle cx="64" cy="62" r="9" fill="#283cb6"/><circle cx="36" cy="90" r="9" fill="#283cb6"/><circle cx="64" cy="90" r="9" fill="#283cb6"/><circle cx="92" cy="90" r="9" fill="#283cb6"/><circle cx="36" cy="118" r="9" fill="#a03924"/><circle cx="64" cy="118" r="9" fill="#a03924"/><circle cx="92" cy="118" r="9" fill="#a03924"/><circle cx="120" cy="118" r="9" fill="#a03924"/><path d="M157 26v105" fill="none" stroke="#141923" stroke-width="0.8" /><text x="180" y="65" font-size="19" fill="#141923" text-anchor="start" >1 + 2 + 3 + 4</text><text x="180" y="111" font-size="38" fill="#283cb6" text-anchor="start" >= 10</text></svg><figcaption>Input 4 produces one integer, 10.</figcaption></figure></div></article>
+<article id="reverse" class="task"><div class="task-head"><span class="kind">Graded · 25 points</span><h3>Reverse a List</h3></div><div class="task-body"><div><p>A round supplies a count followed by that many integers. Output the values in reverse order. A case contains one to three rounds, and each list contains one to sixteen values. The harness releases the next round only after the current round’s expected output has been produced. <a href="https://icfpcontest2026.com/problems/reverse-a-list">Reverse a List</a></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Round in the same run</th>
+<th>Input</th>
+<th>Expected output</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>3 8 -2 4</code></td>
+<td><code>4 -2 8</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>2 0 9</code></td>
+<td><code>9 0</code></td>
+</tr>
+</tbody></table></div>
+</div><figure class="plate"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="reverse-title reverse-desc" viewBox="0 0 360 184"><title id="reverse-title">Three values change places</title><desc id="reverse-desc">Ignoring the input length prefix, the values 8, minus 2, 4 reverse to 4, minus 2, 8.</desc><text x="16" y="22" font-size="12" fill="#525867" text-anchor="start" >INPUT VALUES</text><text x="343" y="22" font-size="12" fill="#525867" text-anchor="end" >ROUND 1</text><path d="M75 54C75 90 285 90 285 125" fill="none" stroke="#283cb6" stroke-width="2.4" /><rect x="54" y="32" width="42" height="28" fill="#fff9e9" stroke="#283cb6" /><text x="75" y="52" font-size="17" fill="#283cb6" text-anchor="middle" >8</text><rect x="264" y="120" width="42" height="28" fill="#283cb6" stroke="none" /><text x="285" y="140" font-size="17" fill="#fff9e9" text-anchor="middle" >8</text><path d="M180 54C180 90 180 90 180 125" fill="none" stroke="#a03924" stroke-width="2.4" /><rect x="159" y="32" width="42" height="28" fill="#fff9e9" stroke="#a03924" /><text x="180" y="52" font-size="17" fill="#a03924" text-anchor="middle" >-2</text><rect x="159" y="120" width="42" height="28" fill="#a03924" stroke="none" /><text x="180" y="140" font-size="17" fill="#fff9e9" text-anchor="middle" >-2</text><path d="M285 54C285 90 75 90 75 125" fill="none" stroke="#141923" stroke-width="2.4" /><rect x="264" y="32" width="42" height="28" fill="#fff9e9" stroke="#141923" /><text x="285" y="52" font-size="17" fill="#141923" text-anchor="middle" >4</text><rect x="54" y="120" width="42" height="28" fill="#141923" stroke="none" /><text x="75" y="140" font-size="17" fill="#fff9e9" text-anchor="middle" >4</text><text x="16" y="171" font-size="12" fill="#525867" text-anchor="start" >OUTPUT ORDER</text></svg><figcaption>The count describes the input. Only the three values travel to the output.</figcaption></figure></div></article>
+<article id="memory" class="task"><div class="task-head"><span class="kind">Graded · 25 points</span><h3>Memory</h3></div><div class="task-body"><div><p>Implement 100 initially zero-valued cells with addresses 0 through 99. Read each operation from the input stream. The pair <code>0 address</code> reads a cell and emits its value. The triple <code>1 address value</code> writes a cell and emits nothing. Cell contents persist through the operations in that case. <a href="https://icfpcontest2026.com/problems/memory">Memory</a></p>
+<p>For example, <code>0 99 | 1 99 -7 | 1 0 4 | 0 99 | 0 0</code> must output <code>0 -7 4</code>. The bars mark operation boundaries for the reader. The actual input contains only integers. This case checks an untouched cell, both ends of the address range, and whether writing to one address changes another.</p>
+</div><figure class="plate"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="memory-title memory-desc" viewBox="0 0 360 184"><title id="memory-title">Two independent memory cells</title><desc id="memory-desc">A ten by ten address map after two writes. Address zero holds four and address 99 holds negative seven. All other cells remain zero.</desc><rect x="17" y="17" width="11.5" height="11.5" fill="#a03924" stroke="none" /><rect x="30" y="17" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="43" y="17" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="56" y="17" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="69" y="17" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="82" y="17" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="95" y="17" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="108" y="17" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="121" y="17" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="134" y="17" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="17" y="30" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="30" y="30" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="43" y="30" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="56" y="30" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="69" y="30" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="82" y="30" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="95" y="30" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="108" y="30" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="121" y="30" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="134" y="30" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="17" y="43" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="30" y="43" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="43" y="43" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="56" y="43" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="69" y="43" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="82" y="43" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="95" y="43" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="108" y="43" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="121" y="43" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="134" y="43" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="17" y="56" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="30" y="56" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="43" y="56" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="56" y="56" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="69" y="56" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="82" y="56" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="95" y="56" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="108" y="56" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="121" y="56" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="134" y="56" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="17" y="69" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="30" y="69" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="43" y="69" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="56" y="69" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="69" y="69" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="82" y="69" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="95" y="69" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="108" y="69" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="121" y="69" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="134" y="69" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="17" y="82" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="30" y="82" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="43" y="82" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="56" y="82" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="69" y="82" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="82" y="82" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="95" y="82" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="108" y="82" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="121" y="82" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="134" y="82" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="17" y="95" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="30" y="95" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="43" y="95" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="56" y="95" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="69" y="95" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="82" y="95" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="95" y="95" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="108" y="95" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="121" y="95" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="134" y="95" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="17" y="108" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="30" y="108" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="43" y="108" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="56" y="108" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="69" y="108" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="82" y="108" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="95" y="108" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="108" y="108" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="121" y="108" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="134" y="108" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="17" y="121" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="30" y="121" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="43" y="121" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="56" y="121" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="69" y="121" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="82" y="121" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="95" y="121" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="108" y="121" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="121" y="121" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="134" y="121" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="17" y="134" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="30" y="134" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="43" y="134" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="56" y="134" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="69" y="134" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="82" y="134" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="95" y="134" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="108" y="134" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="121" y="134" width="11.5" height="11.5" fill="#d7d1bd" stroke="none" /><rect x="134" y="134" width="11.5" height="11.5" fill="#283cb6" stroke="none" /><path d="M22 23V8H171v29h17" fill="none" stroke="#a03924" stroke-width="1.4" /><text x="203" y="43" font-size="17" fill="#a03924" text-anchor="start" >[0]  =  4</text><path d="M141 140h32v-20h15" fill="none" stroke="#283cb6" stroke-width="1.4" /><text x="203" y="126" font-size="17" fill="#283cb6" text-anchor="start" >[99] = −7</text><text x="17" y="169" font-size="12" fill="#525867" text-anchor="start" >100 CELLS</text></svg><figcaption>State after writing −7 to address 99 and 4 to address 0.</figcaption></figure></div></article>
+<article id="multiply" class="task"><div class="task-head"><span class="kind">Graded · 25 points</span><h3>Matrix Multiply</h3></div><div class="task-body"><div><p>Read <code>N M K</code>, then an <code>N × M</code> matrix A and an <code>M × K</code> matrix B, both row by row. Emit the <code>N × K</code> product in row-major order. Each dimension ranges from 2 through 16. <a href="https://icfpcontest2026.com/problems/matmul">Matrix Multiply</a></p>
+<p>Try <code>2 3 2 | 1 2 3 4 5 6 | 1 0 0 1 1 1</code>. The two rows of A are <code>[1, 2, 3]</code> and <code>[4, 5, 6]</code>. The first output entry is <code>1×1 + 2×0 + 3×1 = 4</code>. The complete output is <code>4 5 10 11</code>. Omit the bars when feeding the integers to the board.</p>
+</div><figure class="plate"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="matrix-title matrix-desc" viewBox="0 0 318 126"><title id="matrix-title">One row times one column</title><desc id="matrix-desc">The selected output cell is the dot product of the highlighted row of A and column of B. The two output rows are 4, 5 and 10, 11.</desc><text x="12" y="21" font-size="14" fill="#525867" text-anchor="start" >A</text><g data-matrix="A" data-row="0" data-col="0"><rect x="12" y="50" width="27" height="27" fill="#283cb6" stroke="#141923" /><text x="25.5" y="69" font-size="15" fill="#fff9e9" text-anchor="middle" >1</text></g><g data-matrix="A" data-row="0" data-col="1"><rect x="39" y="50" width="27" height="27" fill="#283cb6" stroke="#141923" /><text x="52.5" y="69" font-size="15" fill="#fff9e9" text-anchor="middle" >2</text></g><g data-matrix="A" data-row="0" data-col="2"><rect x="66" y="50" width="27" height="27" fill="#283cb6" stroke="#141923" /><text x="79.5" y="69" font-size="15" fill="#fff9e9" text-anchor="middle" >3</text></g><g data-matrix="A" data-row="1" data-col="0"><rect x="12" y="77" width="27" height="27" fill="#fff9e9" stroke="#141923" /><text x="25.5" y="96" font-size="15" fill="#141923" text-anchor="middle" >4</text></g><g data-matrix="A" data-row="1" data-col="1"><rect x="39" y="77" width="27" height="27" fill="#fff9e9" stroke="#141923" /><text x="52.5" y="96" font-size="15" fill="#141923" text-anchor="middle" >5</text></g><g data-matrix="A" data-row="1" data-col="2"><rect x="66" y="77" width="27" height="27" fill="#fff9e9" stroke="#141923" /><text x="79.5" y="96" font-size="15" fill="#141923" text-anchor="middle" >6</text></g><text x="143" y="21" font-size="14" fill="#525867" text-anchor="start" >B</text><g data-matrix="B" data-row="0" data-col="0"><rect x="143" y="36" width="27" height="27" fill="#283cb6" stroke="#141923" /><text x="156.5" y="55" font-size="15" fill="#fff9e9" text-anchor="middle" >1</text></g><g data-matrix="B" data-row="0" data-col="1"><rect x="170" y="36" width="27" height="27" fill="#fff9e9" stroke="#141923" /><text x="183.5" y="55" font-size="15" fill="#141923" text-anchor="middle" >0</text></g><g data-matrix="B" data-row="1" data-col="0"><rect x="143" y="63" width="27" height="27" fill="#283cb6" stroke="#141923" /><text x="156.5" y="82" font-size="15" fill="#fff9e9" text-anchor="middle" >0</text></g><g data-matrix="B" data-row="1" data-col="1"><rect x="170" y="63" width="27" height="27" fill="#fff9e9" stroke="#141923" /><text x="183.5" y="82" font-size="15" fill="#141923" text-anchor="middle" >1</text></g><g data-matrix="B" data-row="2" data-col="0"><rect x="143" y="90" width="27" height="27" fill="#283cb6" stroke="#141923" /><text x="156.5" y="109" font-size="15" fill="#fff9e9" text-anchor="middle" >1</text></g><g data-matrix="B" data-row="2" data-col="1"><rect x="170" y="90" width="27" height="27" fill="#fff9e9" stroke="#141923" /><text x="183.5" y="109" font-size="15" fill="#141923" text-anchor="middle" >1</text></g><text x="249" y="21" font-size="14" fill="#525867" text-anchor="start" >C</text><g data-matrix="C" data-row="0" data-col="0"><rect x="249" y="50" width="27" height="27" fill="#283cb6" stroke="#141923" /><text x="262.5" y="69" font-size="15" fill="#fff9e9" text-anchor="middle" >4</text></g><g data-matrix="C" data-row="0" data-col="1"><rect x="276" y="50" width="27" height="27" fill="#fff9e9" stroke="#141923" /><text x="289.5" y="69" font-size="15" fill="#141923" text-anchor="middle" >5</text></g><g data-matrix="C" data-row="1" data-col="0"><rect x="249" y="77" width="27" height="27" fill="#fff9e9" stroke="#141923" /><text x="262.5" y="96" font-size="15" fill="#141923" text-anchor="middle" >10</text></g><g data-matrix="C" data-row="1" data-col="1"><rect x="276" y="77" width="27" height="27" fill="#fff9e9" stroke="#141923" /><text x="289.5" y="96" font-size="15" fill="#141923" text-anchor="middle" >11</text></g><text x="118" y="82" font-size="22" fill="#141923" text-anchor="middle" >×</text><text x="222" y="82" font-size="22" fill="#141923" text-anchor="middle" >=</text></svg><figcaption><label for="matrix-pick">Inspect output cell</label> <select id="matrix-pick"><option value="0,0">C[0,0]</option><option value="0,1">C[0,1]</option><option value="1,0">C[1,0]</option><option value="1,1">C[1,1]</option></select><output id="matrix-eq" aria-live="polite">1×1 + 2×0 + 3×1 = 4</output></figcaption></figure></div></article><div id="how-board-scoring-works" class="chapter"><h3>How board scoring works</h3><div class="body-copy"><p><strong>75 of the 100 points come from solving Reverse a List, Memory, and Matrix Multiply with your workflow.</strong> Each task is assessed on its own submitted board and agent trace. Triangle is required practice and carries no points.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>For each graded task</th>
+<th align="right">Points</th>
+<th>How you earn them</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Board correctness</td>
+<td align="right">5</td>
+<td>Earn up to 2 points in proportion to published cases passed and up to 3 in proportion to private cases passed.</td>
+</tr>
+<tr>
+<td>Observability of the solution</td>
+<td align="right">12</td>
+<td>4 for a live progress record showing what the agent was doing or waiting for, 4 for linking a consequential decision to the evidence that prompted it, and 4 for linking the resulting board revision to a reproducible verification run.</td>
+</tr>
+<tr>
+<td>Autonomy in solving the task</td>
+<td align="right">8</td>
+<td>4 for the agent carrying out dependent implementation steps from the brief, and 4 for choosing a check and using its result to revise or accept the solution. Identify any human instructions or edits so the reviewer can attribute the work.</td>
+</tr>
+</tbody></table></div>
+<p><strong>A task unlocks its 20 observability and autonomy points when its board passes all published and private cases in the instructor’s reference interpreter.</strong> The reviewer then awards those points from that task’s trace. An unfinished board can earn partial correctness credit. A missing board earns zero. The same private cases are used for every student, within the published input bounds.</p>
+<p>A case passes when every round emits the expected integers in order. For example, if Reverse a List gets the first list right and the second wrong in a two-round case, that case fails. The remaining cases still count.</p>
+<p><strong>Example.</strong> A Reverse a List board passing 6 of 8 published cases and half the private cases earns <strong>3/25</strong> (1.5 published + 1.5 private). A board passing every case earns <strong>5/25</strong> for correctness. A trace showing how the agent built and verified that passing board can earn the remaining <strong>20 points</strong>.</p>
+</div></div></section>
+<section class="chapter" id="evidence"><h2>Evidence to collect during Steps 2 and 3</h2><div class="body-copy"><p>Make progress inspectable while the agent works and save the record. For the runner and each graded task, link the brief and plugin revision to the agent’s actions, the local commands it ran, the observed results, and what it did next. A terminal log or an updating run file is sufficient.</p>
+<p>Choose one decision for the reviewer to follow from start to finish. For example, if the first reversal passes and the second fails, show which check the agent chose to distinguish a board bug from a runner that resets between rounds. If the checks pass immediately, show which additional case the agent chose and what it established. Record human approvals, hints, and manual edits separately, including zero interventions when applicable.</p>
+</div></section>
+<section class="chapter" id="assessment"><h2>Submission and assessment</h2><div class="body-copy"><p>Submit the link to your assigned <code>asmt2-&lt;handle&gt;</code> repository. In its root <code>README.md</code>, link to the marketplace and plugin revision, the runner and visualizer source, the four boards, the public test cases, and the saved agent runs. Include exact commands to install the plugin, step through a board in the visualizer, run it on new input, and reproduce the full public test report from a fresh clone of the submitted repository. At the defence, run a graded board on fresh input. Show one relevant tick in your visualizer, then use the saved agent trace to explain one engineering decision.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Assessed work</th>
+<th align="right">Maximum</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Plugin marketplace, workflow, and skills</td>
+<td align="right">15</td>
+<td>From a fresh clone of <code>asmt2-&lt;handle&gt;</code>, a reviewer can install the plugin from the root marketplace and invoke its documented workflow in <code>littleman/</code>.</td>
+</tr>
+<tr>
+<td>Local runner and visualization</td>
+<td align="right">10</td>
+<td>6 points for executing and checking cases locally, and 4 for stepping through the corresponding board state in the visualizer.</td>
+</tr>
+<tr>
+<td>Reverse a List</td>
+<td align="right">25</td>
+<td>The submitted board and the trace of the agent run that produced it.</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td align="right">25</td>
+<td>The submitted board and the trace of the agent run that produced it.</td>
+</tr>
+<tr>
+<td>Matrix Multiply</td>
+<td align="right">25</td>
+<td>The submitted board and the trace of the agent run that produced it.</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td align="right"><strong>100</strong></td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p>A working marketplace, workflow, runner, and visualizer together earn at most <strong>25/100</strong> before puzzle results. If none of the three graded boards passes fully, the overall score is capped at <strong>40/100</strong> including partial correctness credit.</p>
+</div></section>
+</main><footer><span>Littleman / Module 6</span><a href="#title">Back to top ↑</a></footer></div>
+<script>"use strict";
+// A finite walkthrough of the cover example. Students implement the general runner.
+const frames = [
+  [1,1,"Start · facing east · hand 0"],
+  [2,1,"On 4 · facing east · hand 0"],
+  [3,1,"On v · facing east · hand 4"],
+  [3,2,"On < · facing south · hand 4"],
+  [2,2,"On H · facing west · hand 4"],
+  [2,2,"Halted · hand 4"]
+];
+let frame = 0;
+function showFrame(next) {
+  const [oldX,oldY] = frames[frame];
+  document.getElementById("tile-"+oldX+"-"+oldY).setAttribute("fill","#fff9e9");
+  frame = next;
+  const [x,y,status] = frames[frame];
+  const cursor = document.getElementById("cursor");
+  cursor.setAttribute("x",69+43*x-.5);
+  cursor.setAttribute("y",55+43*y-.5);
+  document.getElementById("tile-"+x+"-"+y).setAttribute("fill","#141923");
+  document.getElementById("board-state").textContent = status;
+  document.getElementById("board-step").disabled = frame === frames.length-1;
+}
+document.getElementById("board-step").addEventListener("click",()=>showFrame(Math.min(frame+1,frames.length-1)));
+document.getElementById("board-reset").addEventListener("click",()=>showFrame(0));
+const matrixA = [[1,2,3],[4,5,6]];
+const matrixB = [[1,0],[0,1],[1,1]];
+document.getElementById("matrix-pick").addEventListener("change", event=>{
+  const [row,col] = event.target.value.split(",").map(Number);
+  for (const cell of document.querySelectorAll("[data-matrix]")) {
+    const group = cell.getAttribute("data-matrix");
+    const sameRow = Number(cell.getAttribute("data-row")) === row;
+    const sameCol = Number(cell.getAttribute("data-col")) === col;
+    const active = group === "A" ? sameRow : group === "B" ? sameCol : sameRow && sameCol;
+    cell.querySelector("rect").setAttribute("fill",active ? "#283cb6" : "#fff9e9");
+    cell.querySelector("text").setAttribute("fill",active ? "#fff9e9" : "#141923");
+  }
+  const terms = matrixA[row].map((a,k)=>a+"×"+matrixB[k][col]);
+  const sum = matrixA[row].reduce((total,a,k)=>total + a*matrixB[k][col],0);
+  document.getElementById("matrix-eq").textContent = terms.join(" + ")+" = "+sum;
+});
+</script></body></html>
