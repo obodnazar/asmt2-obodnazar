@@ -121,8 +121,30 @@ class RunlogTest(unittest.TestCase):
         self.run_cli("finish", "--verdict", "accepted", "--summary", "ok")
         trace = (self.project / "runs/runner/TRACE.md").read_text()
         humans = trace.split("## Human interventions")[1].split("## Timeline")[0]
-        self.assertIn("**Zero.**", humans)
+        self.assertIn("**Zero** human messages", humans)
         self.assertIn("Evidence `E2`: OBSERVED by the agent via contest editor", trace)
+
+    def test_launch_brief_and_subagent_report_are_not_human(self):
+        launch = ("<system-reminder>\nLinked sessions now ...\n</system-reminder>\n\n"
+                  "Background (from the session that started this one):\nFollow the workflow.\n\n"
+                  "/littleman-loop:workflow triangle")
+        report = ('<agent-message from="abc">\n[Subagent hand-back] model output\n'
+                  '  VERDICT: NO BREAK FOUND\n</agent-message>')
+        self.hook({"hook_event_name": "SessionStart", "source": "startup"})
+        self.hook({"hook_event_name": "UserPromptSubmit", "prompt": launch})
+        self.run_cli("start", "triangle", "--brief", "brief.md")
+        self.hook({"hook_event_name": "UserPromptSubmit", "prompt": report})
+        self.hook({"hook_event_name": "UserPromptSubmit", "prompt": "please also try n = 1000"})
+        self.run_cli("finish", "--verdict", "accepted", "--summary", "ok")
+        trace = (self.project / "runs/triangle/TRACE.md").read_text()
+        humans = trace.split("## Human interventions")[1].split("## Timeline")[0]
+        self.assertIn("Launch:", humans)
+        self.assertIn("/littleman-loop:workflow triangle", humans)
+        self.assertIn("HUMAN: please also try n = 1000", humans)
+        self.assertNotIn("VERDICT", humans)
+        self.assertIn("SUBAGENT REPORT (not a human)", trace)
+        status = (self.project / "runs/triangle/STATUS.md").read_text()
+        self.assertIn("human messages: 1", status)
 
     def test_status_shows_waiting(self):
         self.run_cli("start", "memory", "--brief", "brief.md")

@@ -12,7 +12,7 @@ Individual assignment repository of Nazar Obod (`obodnazar`). It holds:
 
 ## Install and invoke the plugin
 
-**Plugin:** `littleman-loop`, version `0.1.2`. The exact revision used in each agent run is recorded at the top of that run's `TRACE.md`. That record holds the version, a content digest of the plugin files, and the repository commit.
+**Plugin:** `littleman-loop`, version `0.1.3`. The exact revision used in each agent run is recorded at the top of that run's `TRACE.md`. That record holds the version, a content digest of the plugin files, and the repository commit.
 
 You need Claude Code 2.1.x and Python 3.9+ on `PATH`; the hooks call `python3`.
 

@@ -179,6 +179,37 @@ def read_events(project: Path, task: str) -> list[dict]:
     return events
 
 
+LAUNCH_MARK = "Background (from the session that started this one)"
+
+
+def classify_prompt(text) -> tuple[str, str]:
+    """Tell a person's message from other text that arrives as a 'user' turn.
+
+    Claude Code delivers three things through UserPromptSubmit: what a person
+    typed, the brief a launching session hands to a session it starts, and
+    reports from subagents or the app (wrapped in tags). Returns (who, text)
+    with system reminders removed; who is human, launch, subagent or harness.
+    """
+    raw = "" if text is None else str(text)
+    clean = re.sub(r"<system-reminder>.*?</system-reminder>", "", raw, flags=re.S).strip()
+    if clean.startswith("<agent-message"):
+        return "subagent", clean
+    if re.match(r"<(task-notification|side-sessions-event|ci-monitor-event|desktop-app-activity)", clean):
+        return "harness", clean
+    if LAUNCH_MARK in clean:
+        before, _, after = clean.partition(LAUNCH_MARK)
+        command = next((line.strip() for line in (before + "\n" + after).splitlines()
+                        if line.strip().startswith("/")), "")
+        return "launch", command or head(after, 300)
+    return "human", clean
+
+
+def is_human(event: dict) -> bool:
+    if event["kind"] == "human":
+        return True
+    return event["kind"] == "human_prompt" and classify_prompt(event.get("text"))[0] == "human"
+
+
 def describe(event: dict) -> str:
     """One short line for STATUS.md and TRACE.md."""
     kind = event["kind"]
@@ -196,7 +227,14 @@ def describe(event: dict) -> str:
             return f"{tool} {event['path']}"
         return f"{tool} {tail(event.get('detail'), 120)}"
     if kind == "human_prompt":
-        return f"HUMAN: {tail(event.get('text'), 160)}"
+        who, text = classify_prompt(event.get("text"))
+        if who == "launch":
+            return f"LAUNCH BRIEF from the session that started this run, at the human's request: {head(text, 160)}"
+        if who == "subagent":
+            return f"SUBAGENT REPORT (not a human): {head(re.sub(r'<[^>]+>', ' ', text), 160)}"
+        if who == "harness":
+            return f"APP MESSAGE (not a human): {head(text, 120)}"
+        return f"HUMAN: {head(text, 160)}"
     if kind == "human":
         return f"HUMAN {event.get('human_kind')}: {tail(event.get('text'), 160)}"
     if kind == "observation":
@@ -230,8 +268,8 @@ def write_status(project: Path, task: str) -> None:
         waiting = f"a human ({tail(last.get('message'), 120)})"
     elif last["kind"] == "turn_end":
         waiting = "a human: the agent ended its turn"
-    counts = {k: sum(1 for e in events if e["kind"] == k)
-              for k in ("decision", "verify", "human_prompt", "human")}
+    counts = {k: sum(1 for e in events if e["kind"] == k) for k in ("decision", "verify", "human")}
+    counts["human_prompt"] = sum(1 for e in events if e["kind"] == "human_prompt" and is_human(e))
     lines = [
         f"# Live status · {task}",
         "",
@@ -305,11 +343,17 @@ def write_trace(project: Path, task: str) -> Path:
     out.append("")
 
     out += ["## Human interventions", ""]
-    humans = [e for e in events if e["kind"] in ("human_prompt", "human")]
+    launches = [e for e in events if e["kind"] == "human_prompt"
+                and classify_prompt(e.get("text"))[0] == "launch"]
+    for launch in launches:
+        out.append(f"- Launch: `{launch['id']}` {launch['ts']} {describe(launch)}")
+    humans = [e for e in events if is_human(e)]
     if not humans:
-        out.append("**Zero.** No human messages or edits were recorded for this task.")
+        out.append("**Zero** human messages, hints or edits after the launch.")
     for h in humans:
         out.append(f"- `{h['id']}` {h['ts']} {describe(h)}")
+    out.append("")
+    out.append("_Subagent reports and app messages also arrive as 'user' turns; they are listed in the timeline, not here._")
     out += ["", "## Timeline", "", "_Command starts are left out here; each finished command is listed with its result._", ""]
     for e in (e for e in events if e["kind"] != "tool_start"):
         out.append(f"- `{e['id']}` {e['ts'][11:19]} {describe(e)}")
@@ -335,7 +379,9 @@ def handle_hook(payload: dict) -> None:
         append_event(project, task, "session_start", source=payload.get("source"),
                      plugin=plugin_revision(), repo=repo_revision(project), **common)
     elif event == "UserPromptSubmit":
-        append_event(project, task, "human_prompt", text=tail(payload.get("prompt"), 4000), **common)
+        prompt = str(payload.get("prompt") or "")
+        append_event(project, task, "human_prompt", text=prompt[:8000],
+                     source=classify_prompt(prompt)[0], **common)
     elif event == "PreToolUse":
         if tool == "Bash":
             append_event(project, task, "tool_start", tool=tool,
