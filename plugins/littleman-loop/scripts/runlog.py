@@ -199,6 +199,8 @@ def describe(event: dict) -> str:
         return f"HUMAN: {tail(event.get('text'), 160)}"
     if kind == "human":
         return f"HUMAN {event.get('human_kind')}: {tail(event.get('text'), 160)}"
+    if kind == "observation":
+        return f"OBSERVED by the agent via {event.get('source')}: {tail(event.get('text'), 160)}"
     if kind == "decision":
         return f"{event.get('decision_id')}: {event.get('choice')} (because: {tail(event.get('because'), 120)})"
     if kind == "verify":
@@ -522,6 +524,12 @@ def cmd_human(args) -> None:
     print(f"runlog: {event['id']} human {args.kind} recorded")
 
 
+def cmd_observe(args) -> None:
+    project = need_project()
+    event = append_event(project, current_task(project), "observation", source=args.source, text=args.text)
+    print(f"runlog: {event['id']} agent observation recorded")
+
+
 def cmd_wait(args) -> None:
     project = need_project()
     event = append_event(project, current_task(project), "wait", waiting_for=args.waiting_for)
@@ -569,6 +577,9 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("human", help="record a human hint, approval, edit or instruction")
     p.add_argument("--kind", required=True, choices=("hint", "approval", "edit", "instruction", "observation"))
     p.add_argument("--text", required=True)
+    p = sub.add_parser("observe", help="record what the agent itself saw outside the repo, e.g. in the contest editor")
+    p.add_argument("--source", required=True, help="where: e.g. 'contest editor (in-app browser)'")
+    p.add_argument("--text", required=True)
     p = sub.add_parser("wait", help="say what the agent is waiting for")
     p.add_argument("waiting_for")
     p = sub.add_parser("finish", help="close the task and write TRACE.md")
@@ -585,7 +596,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"runlog hook skipped: {error}", file=sys.stderr)
         return 0
     handlers = {"start": cmd_start, "phase": cmd_phase, "decision": cmd_decision,
-                "verify": cmd_verify, "human": cmd_human, "wait": cmd_wait,
+                "verify": cmd_verify, "human": cmd_human, "observe": cmd_observe, "wait": cmd_wait,
                 "finish": cmd_finish, "summary": cmd_summary}
     result = handlers[args.cmd](args)
     return result if isinstance(result, int) else 0

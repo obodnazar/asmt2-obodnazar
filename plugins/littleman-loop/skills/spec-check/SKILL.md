@@ -51,7 +51,9 @@ Keep each probe tiny: one room or two, under 20 ticks. Then a mismatch points at
    - List the probes and the facts to read off: output, output ticks, end tick and how it ended.
    - End your turn.
    - If you have a browser tool and the human allows it, you may step them yourself and save screenshots under `conformance/editor/`.
-3. When the observations come back, record each one with `RUNLOG human --kind observation --text "<probe>: <facts>"` and fill in the **Editor** column.
+3. When the observations come back, fill in the **Editor** column and record each one. Who looked decides the command, so the reviewer can tell your work from the human's:
+   - **The human stepped the probe:** `RUNLOG human --kind observation --text "<probe>: <facts>"`.
+   - **You stepped it yourself in a browser, with the human's approval:** `RUNLOG observe --source "contest editor (in-app browser)" --text "<probe>: <facts>"`. The approval is already logged as the human's message.
 4. **On a mismatch:**
    - Fix the interpreter.
    - Add a regression test named after the probe.

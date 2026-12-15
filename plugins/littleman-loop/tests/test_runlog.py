@@ -113,6 +113,17 @@ class RunlogTest(unittest.TestCase):
         status = (self.project / "runs/triangle/STATUS.md").read_text()
         self.assertIn("ran `uv run lm cases boards/triangle.man", status)
 
+    def test_agent_observation_is_not_a_human_intervention(self):
+        self.run_cli("start", "runner", "--brief", "brief.md")
+        self.run_cli("observe", "--source", "contest editor (in-app browser)",
+                     "--text", "pipe-timing out [7] at tick 6")
+        self.run_cli("decision", "--choice", "accept", "--because", "editor matches", "--evidence", "E2")
+        self.run_cli("finish", "--verdict", "accepted", "--summary", "ok")
+        trace = (self.project / "runs/runner/TRACE.md").read_text()
+        humans = trace.split("## Human interventions")[1].split("## Timeline")[0]
+        self.assertIn("**Zero.**", humans)
+        self.assertIn("Evidence `E2`: OBSERVED by the agent via contest editor", trace)
+
     def test_status_shows_waiting(self):
         self.run_cli("start", "memory", "--brief", "brief.md")
         self.hook({"hook_event_name": "PreToolUse", "tool_name": "Bash",

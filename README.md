@@ -12,7 +12,7 @@ Individual assignment repository of Nazar Obod (`obodnazar`). It holds:
 
 ## Install and invoke the plugin
 
-**Plugin:** `littleman-loop`, version `0.1.1`. The exact revision used in each agent run is recorded at the top of that run's `TRACE.md`. That record holds the version, a content digest of the plugin files, and the repository commit.
+**Plugin:** `littleman-loop`, version `0.1.2`. The exact revision used in each agent run is recorded at the top of that run's `TRACE.md`. That record holds the version, a content digest of the plugin files, and the repository commit.
 
 You need Claude Code 2.1.x and Python 3.9+ on `PATH`; the hooks call `python3`.
 
@@ -146,4 +146,4 @@ _Filled in after each run. For every task this section links `littleman/runs/<ta
 - **Check the agent chose:** 10 tiny probe boards, one per rule that `language.md` leaves open, plus movement, arithmetic and pipe timing. The agent ran them locally first (`V4`).
 - **Result it observed:** the editor column was empty, so the interpreter was unverified. The agent stopped for a human (`D2`). Once the human approved, it stepped the probes in the official editor. Every output, output tick and end state matched the local runner (`E213`, `E222`).
 - **Decision it made next:** accept the runner (`D3`), citing the tests (`V5`), the batch run on the public file (`V2`), the `@4H` view (`V3`) and the unchanged probe results (`V6`).
-- **Human interventions:** the reply "You step them", which let the agent use the browser for the editor comparison, and approval to edit this README. The first is listed under "Human interventions" in the trace (`E152`, `E155`). The README approval came after the run finished, so it is logged in `littleman/runs/_unassigned/events.jsonl` (`E22`). There were no manual edits.
+- **Human interventions:** the reply "You step them", which let the agent use the browser for the editor comparison, and approval to edit this README. The first is listed under "Human interventions" in the trace (`E152`, `E155`). The README approval came after the run finished, so it is logged in `littleman/runs/_unassigned/events.jsonl` (`E22`). There were no manual edits. `E213` and `E222` appear in the trace as "HUMAN observation", but the agent stepped the editor itself; plugin 0.1.2 records that case as an agent observation (`runlog.py observe`) for later tasks.

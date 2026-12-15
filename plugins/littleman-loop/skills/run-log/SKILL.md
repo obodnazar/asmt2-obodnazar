@@ -29,7 +29,8 @@ Hooks write to the task named in `runs/CURRENT`. Before `start`, they write to `
 | You choose something that matters (a design, a retry, an escalation, acceptance) | `RUNLOG decision --choice "…" --because "<what you observed>" --evidence E12,V3 --alternatives "…"` |
 | Any acceptance check | `RUNLOG verify --board <path> --label "…" -- <command>`. It keeps the full output and a copy of the exact board, and passes the exit status through. |
 | You are blocked on something | `RUNLOG wait "<what you are waiting for>"` |
-| A human acted outside the chat (an edit, an observation from the contest editor) | `RUNLOG human --kind edit\|observation\|hint\|approval\|instruction --text "…"` |
+| You saw something outside the repository yourself, for example in the contest editor through a browser | `RUNLOG observe --source "<where>" --text "…"`. This is your observation, not a human intervention. |
+| A human acted outside the chat (an edit, or an observation they made in the contest editor) | `RUNLOG human --kind edit\|observation\|hint\|approval\|instruction --text "…"` |
 | The task ends | `RUNLOG finish --verdict accepted\|escalated\|abandoned --summary "…"`. This writes `TRACE.md`. |
 | Rebuild the reviewer view at any time | `RUNLOG summary [task]` |
 
