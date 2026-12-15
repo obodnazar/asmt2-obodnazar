@@ -1,14 +1,13 @@
 # Live status · runner
 
-- Updated: 2026-12-15T14:31:22+02:00
+- Updated: 2026-12-15T14:31:28+02:00
 - Phase: **decide**
-- Last action: running `git add RUNNER.md conformance pyproject.toml reports runs src tests views && git status --short | head -60 && git commit -q -m "$(cat <<'EOF…`
-- Waiting for: the command to finish: `git add RUNNER.md conformance pyproject.toml reports runs src tests views && git status --short | head -60 && git commit -q -m "$(cat <<'EOF…`
+- Last action: finish: Runner accepted (D3, commit a087a10): stdlib Python interpreter, harness and self-contained HTML visualizer in src/lm; 106 tests pass (V5); batch over the public file works (V2); @4H steps correctly in the viewer (V3); all 10 conformance probes match the contest editor exactly (E213, E222; local V6). Open for the human: one networked 'uv sync' and approval to document commands in the root README.
+- Waiting for: —
 - Decisions: 3 · verification runs: 6 · human messages: 2 · other human interventions: 3
 
 ## Last 15 events
 
-- `E222` 14:30:25 HUMAN observation: …01) = row 2 col 9 (top-right room's man first); at-revisit out 7 at [6 14 22 30 38 46 54 62], paused at 64, no error when crossing @. All identical to local V4.
 - `E223` 14:30:25 ran `R=../plugins/littleman-loop/scripts/runlog.py; python3 $R human --kind observation --text "Contest editor, same method: pipe-burst out [1 2 …` → exit 0
 - `E224` 14:30:25 mcp__Claude_Browser__javascript_tool {"action": "javascript_exec", "tabId": "seed", "text": "const s = __btn('stop'); if (s) s.click(); 'stopped'"}
 - `E225` 14:30:34 mcp__ccd_turn__update_plan {"advance": true}
@@ -22,4 +21,5 @@
 - `E237` 14:31:17 phase → decide Editor comparison complete, all probes match
 - `E238` 14:31:17 D3: Finish: accept the runner (because: …s, output ticks, end tick and end reason, including every OPEN item; V6: local probe results unchanged (identical to V4))
 - `E239` 14:31:17 ran `R=../plugins/littleman-loop/scripts/runlog.py; python3 $R phase decide --note "Editor comparison complete, all probes match"; python3 $R dec…` → exit 0
-- `E240` 14:31:22 running `git add RUNNER.md conformance pyproject.toml reports runs src tests views && git status --short | head -60 && git commit -q -m "$(cat <<'EOF…`
+- `E241` 14:31:22 ran `git add RUNNER.md conformance pyproject.toml reports runs src tests views && git status --short | head -60 && git commit -q -m "$(cat <<'EOF…` → exit 0
+- `E243` 14:31:28 finish: Runner accepted (D3, commit a087a10): stdlib Python interpreter, harness and self-contained HTML visualizer in src/lm; 106 tests pass (V5); batch over the public file works (V2); @4H steps correctly in the viewer (V3); all 10 conformance probes match the contest editor exactly (E213, E222; local V6). Open for the human: one networked 'uv sync' and approval to document commands in the root README.
