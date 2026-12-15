@@ -12,7 +12,7 @@ Individual assignment repository of Nazar Obod (`obodnazar`). It holds:
 
 ## Install and invoke the plugin
 
-**Plugin:** `littleman-loop`, version `0.1.0`. The exact revision used in each agent run is recorded at the top of that run's `TRACE.md`. That record holds the version, a content digest of the plugin files, and the repository commit.
+**Plugin:** `littleman-loop`, version `0.1.1`. The exact revision used in each agent run is recorded at the top of that run's `TRACE.md`. That record holds the version, a content digest of the plugin files, and the repository commit.
 
 You need Claude Code 2.1.x and Python 3.9+ on `PATH`; the hooks call `python3`.
 
@@ -27,14 +27,14 @@ cd asmt2-target/littleman
 ```
 
 ```bash
-claude plugin marketplace add .. --scope local
+claude plugin marketplace add ../ --scope local
 ```
 
 ```bash
 claude plugin install littleman-loop@asmt2-obodnazar --scope local
 ```
 
-`--scope local` keeps the install inside this checkout. You can do the same from inside Claude Code: `/plugin marketplace add ..`, then `/plugin install littleman-loop@asmt2-obodnazar`.
+`--scope local` keeps the install inside this checkout: it is written to `littleman/.claude/settings.local.json`. Write the repository root as `../`, because Claude Code rejects a bare `..` with "Invalid marketplace source format". The same works from inside Claude Code: `/plugin marketplace add ../`, then `/plugin install littleman-loop@asmt2-obodnazar`.
 
 Start Claude Code in `littleman/` and invoke the workflow with one task:
 

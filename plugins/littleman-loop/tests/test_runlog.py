@@ -91,6 +91,28 @@ class RunlogTest(unittest.TestCase):
         status = (self.project / "runs/triangle/STATUS.md").read_text()
         self.assertIn("→ exit 1", status)
 
+    def test_start_copies_the_invoking_prompt(self):
+        self.hook({"hook_event_name": "SessionStart", "source": "startup"})
+        self.hook({"hook_event_name": "UserPromptSubmit", "prompt": "/littleman-loop:workflow memory"})
+        self.run_cli("start", "memory", "--brief", "brief.md")
+        kinds = [e["kind"] for e in self.events("memory")]
+        self.assertEqual(kinds, ["session_start", "human_prompt", "task_start"])
+        self.assertEqual(self.events("memory")[1]["orig"], "_unassigned/E2")
+        self.run_cli("finish", "--verdict", "accepted", "--summary", "ok")
+        self.assertIn("/littleman-loop:workflow memory", (self.project / "runs/memory/TRACE.md").read_text())
+        self.hook({"hook_event_name": "UserPromptSubmit", "prompt": "/littleman-loop:workflow matmul"})
+        self.run_cli("start", "matmul", "--brief", "brief.md")
+        texts = [e.get("text") for e in self.events("matmul") if e["kind"] == "human_prompt"]
+        self.assertEqual(texts, ["/littleman-loop:workflow matmul"], "earlier prompts must not be copied twice")
+
+    def test_long_command_shows_its_start(self):
+        self.run_cli("start", "triangle", "--brief", "brief.md")
+        command = "uv run lm cases boards/triangle.man --task triangle " + "x" * 300
+        self.hook({"hook_event_name": "PostToolUse", "tool_name": "Bash",
+                   "tool_input": {"command": command}, "tool_response": {"stdout": ""}})
+        status = (self.project / "runs/triangle/STATUS.md").read_text()
+        self.assertIn("ran `uv run lm cases boards/triangle.man", status)
+
     def test_status_shows_waiting(self):
         self.run_cli("start", "memory", "--brief", "brief.md")
         self.hook({"hook_event_name": "PreToolUse", "tool_name": "Bash",

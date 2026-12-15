@@ -132,6 +132,11 @@ def now() -> str:
     return dt.datetime.now(dt.timezone.utc).astimezone().isoformat(timespec="seconds")
 
 
+def head(text, limit: int) -> str:
+    text = "" if text is None else " ".join(str(text).split())
+    return text if len(text) <= limit else text[:limit] + "…"
+
+
 def tail(text, limit: int = TAIL) -> str:
     text = "" if text is None else str(text)
     return text if len(text) <= limit else "…" + text[-limit:]
@@ -178,7 +183,7 @@ def describe(event: dict) -> str:
     """One short line for STATUS.md and TRACE.md."""
     kind = event["kind"]
     if kind == "tool_start":
-        return f"running `{tail(event.get('command') or event.get('tool'), 120)}`"
+        return f"running `{head(event.get('command') or event.get('tool'), 140)}`"
     if kind == "tool":
         tool = event.get("tool")
         if tool == "Bash":
@@ -186,7 +191,7 @@ def describe(event: dict) -> str:
             mark = "" if code is None else f" → exit {code}"
             if event.get("failed") and code is None:
                 mark = f" → FAILED: {tail(event.get('error'), 100)}"
-            return f"ran `{tail(event.get('command'), 120)}`{mark}"
+            return f"ran `{head(event.get('command'), 140)}`{mark}"
         if event.get("path"):
             return f"{tool} {event['path']}"
         return f"{tool} {tail(event.get('detail'), 120)}"
@@ -216,7 +221,7 @@ def write_status(project: Path, task: str) -> None:
     last = events[-1]
     waiting = "—"
     if last["kind"] == "tool_start":
-        waiting = f"the command to finish: `{tail(last.get('command') or last.get('tool'), 120)}`"
+        waiting = f"the command to finish: `{head(last.get('command') or last.get('tool'), 140)}`"
     elif last["kind"] == "wait":
         waiting = last.get("waiting_for", "—")
     elif last["kind"] == "notification":
@@ -238,7 +243,10 @@ def write_status(project: Path, task: str) -> None:
         "## Last 15 events",
         "",
     ]
-    for event in events[-15:]:
+    shown = [e for e in events if e["kind"] != "tool_start"]
+    if last["kind"] == "tool_start":
+        shown.append(last)
+    for event in shown[-15:]:
         lines.append(f"- `{event['id']}` {event['ts'][11:19]} {describe(event)}")
     (runs_dir(project) / task / "STATUS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -300,8 +308,8 @@ def write_trace(project: Path, task: str) -> Path:
         out.append("**Zero.** No human messages or edits were recorded for this task.")
     for h in humans:
         out.append(f"- `{h['id']}` {h['ts']} {describe(h)}")
-    out += ["", "## Timeline", ""]
-    for e in events:
+    out += ["", "## Timeline", "", "_Command starts are left out here; each finished command is listed with its result._", ""]
+    for e in (e for e in events if e["kind"] != "tool_start"):
         out.append(f"- `{e['id']}` {e['ts'][11:19]} {describe(e)}")
     path = runs_dir(project) / task / "TRACE.md"
     path.write_text("\n".join(out) + "\n", encoding="utf-8")
@@ -329,7 +337,7 @@ def handle_hook(payload: dict) -> None:
     elif event == "PreToolUse":
         if tool == "Bash":
             append_event(project, task, "tool_start", tool=tool,
-                         command=tail(tool_input.get("command"), 600), **common)
+                         command=head(tool_input.get("command"), 600), **common)
         elif tool in ("Agent", "Task"):
             append_event(project, task, "tool_start", tool=tool,
                          command=f"subagent {tool_input.get('subagent_type') or ''}: "
@@ -360,7 +368,7 @@ def handle_hook(payload: dict) -> None:
 def tool_fields(project: Path, tool, tool_input: dict, response) -> dict:
     fields: dict = {"tool": tool}
     if tool == "Bash":
-        fields["command"] = tail(tool_input.get("command"), 600)
+        fields["command"] = head(tool_input.get("command"), 600)
         if isinstance(response, dict):
             for key in ("exit_code", "exitCode", "returncode", "code"):
                 if isinstance(response.get(key), int):
@@ -420,10 +428,40 @@ def cmd_start(args) -> None:
     if not brief.is_file():
         sys.exit(f"runlog: brief {brief} not found")
     (runs_dir(project) / "CURRENT").write_text(slug + "\n", encoding="utf-8")
+    imported = import_session_prelude(project, slug)
     event = append_event(project, slug, "task_start", brief=relative(project, brief),
                          brief_sha=sha256_file(brief), goal=args.goal,
                          plugin=plugin_revision(), repo=repo_revision(project))
-    print(f"runlog: task {slug} started ({event['id']}); live status in runs/{slug}/STATUS.md")
+    note = f", {imported} earlier events of this session copied in" if imported else ""
+    print(f"runlog: task {slug} started ({event['id']}{note}); live status in runs/{slug}/STATUS.md")
+
+
+def import_session_prelude(project: Path, task: str) -> int:
+    """Copy this session's events logged before `start` (in _unassigned) into the task.
+
+    The human message that invoked the workflow arrives before the agent can run
+    `start`, so without this the task's own log would miss it.
+    """
+    events = read_events(project, UNASSIGNED)
+    if not events:
+        return 0
+    starts = [i for i, e in enumerate(events) if e["kind"] == "session_start"]
+    begin = starts[-1] if starts else 0
+    mark = runs_dir(project) / UNASSIGNED / ".imported_upto"
+    if mark.exists():
+        done = mark.read_text(encoding="utf-8").strip()
+        ids = [e["id"] for e in events]
+        if done in ids:
+            begin = max(begin, ids.index(done) + 1)
+    copied = 0
+    for event in events[begin:]:
+        fields = {k: v for k, v in event.items() if k not in ("id", "ts", "task", "kind")}
+        append_event(project, task, event["kind"], orig=f"{UNASSIGNED}/{event['id']}",
+                     orig_ts=event["ts"], **fields)
+        copied += 1
+    if copied:
+        mark.write_text(events[-1]["id"] + "\n", encoding="utf-8")
+    return copied
 
 
 def cmd_phase(args) -> None:
