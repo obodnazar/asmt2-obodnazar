@@ -5,3 +5,4 @@ littleman/runs/**/.lock
 .DS_Store
 **/.claude/settings.local.json
 littleman/runs/_unassigned/.imported_upto
+*.egg-info/
