@@ -1,0 +1,22 @@
+[project]
+name = "littleman-runner"
+version = "0.1.0"
+description = "Local Littleman interpreter, test harness and step-by-step HTML visualizer"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+lm = "lm.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

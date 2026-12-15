@@ -1,0 +1,49 @@
+$ env PYTHONPATH=src python3 -m lm cases conformance/at4h.man --task triangle --report reports/runner-batch-at4h.md
+# board littleman/conformance/at4h.man sha256 647ce345c780ba98b516edeadf62b5bd4e64d574c793e33f5580b1e98d90be2d
+# exit 1
+
+FAIL  triangle / zero
+  stop reason : ended-before-output
+  round       : 1 of 1
+  expected    : [0]
+  actual      : []
+  tick        : 3 (cap 5000000)
+  detail      : every man stopped and the output pipe drained at tick 3
+FAIL  triangle / one
+  stop reason : ended-before-output
+  round       : 1 of 1
+  expected    : [1]
+  actual      : []
+  tick        : 3 (cap 5000000)
+  detail      : every man stopped and the output pipe drained at tick 3
+FAIL  triangle / four
+  stop reason : ended-before-output
+  round       : 1 of 1
+  expected    : [10]
+  actual      : []
+  tick        : 3 (cap 5000000)
+  detail      : every man stopped and the output pipe drained at tick 3
+FAIL  triangle / ten
+  stop reason : ended-before-output
+  round       : 1 of 1
+  expected    : [55]
+  actual      : []
+  tick        : 3 (cap 5000000)
+  detail      : every man stopped and the output pipe drained at tick 3
+FAIL  triangle / sixty-three
+  stop reason : ended-before-output
+  round       : 1 of 1
+  expected    : [2016]
+  actual      : []
+  tick        : 3 (cap 5000000)
+  detail      : every man stopped and the output pipe drained at tick 3
+FAIL  triangle / nine hundred eighty-seven
+  stop reason : ended-before-output
+  round       : 1 of 1
+  expected    : [487578]
+  actual      : []
+  tick        : 3 (cap 5000000)
+  detail      : every man stopped and the output pipe drained at tick 3
+0/6 passed · largest tick count 3 (0.00% of cap 5000000)
+report written to reports/runner-batch-at4h.md
+
