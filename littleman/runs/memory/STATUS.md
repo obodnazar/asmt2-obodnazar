@@ -1,14 +1,13 @@
 # Live status · memory
 
-- Updated: 2026-12-15T16:32:56+02:00
+- Updated: 2026-12-15T16:33:00+02:00
 - Phase: **decide**
-- Last action: running `cd ..; git add littleman/boards/gen/memory.py littleman/boards/memory.man littleman/cases/generated/memory-*.json littleman/cases/verifier/m…`
-- Waiting for: the command to finish: `cd ..; git add littleman/boards/gen/memory.py littleman/boards/memory.man littleman/cases/generated/memory-*.json littleman/cases/verifier/m…`
+- Last action: finish: Memory accepted (D2, commit 15f0b84): boards/memory.man (sha 97e09cbbf319, from boards/gen/memory.py) keeps the 100 cells in a 100-value pipe ring between the main room and an echo room; per op it rotates addr steps, reads or replaces the front value, then rotates 99-addr steps, carrying op and addr as B = 100*op + addr (D1). Public 7/7 (V2), held-out seed 303 40/40 (V3), 500 reads = 1000 tokens in 464,750 ticks = 9.29% of cap (V4), multi-round persistence (V5), board-verifier NO BREAK FOUND (V6-V15, E103). Zero human interventions.
+- Waiting for: —
 - Decisions: 2 · verification runs: 15 · human messages: 0 · other human interventions: 0
 
 ## Last 15 events
 
-- `E99` 16:31:54 V13 verifier: memory-8 V8 overwrite stress on 99, zero over nonzero, trailing write: exit 0 on board 97e09cbbf319
 - `E100` 16:31:55 V14 verifier: memory-9 V9 round of 100 writes with no output, then round of reads: exit 0 on board 97e09cbbf319
 - `E101` 16:31:57 V15 verifier: memory-10 V10 random mixed stream near 1000 tokens: exit 0 on board 97e09cbbf319
 - `E102` 16:31:57 ran `cd "/Users/nazarobod/Desktop/Second Brain/01-Education/kse-agentic-ai-school/assignments/lab2-littleman/asmt2-target/littleman" && for n in …` → exit 0
@@ -22,4 +21,5 @@
 - `E113` 16:32:42 ran `cd "/Users/nazarobod/Desktop/Second Brain/01-Education/kse-agentic-ai-school/assignments/lab2-littleman/asmt2-target/littleman"; R() { pytho…` → exit 0
 - `E115` 16:32:46 ran `cd "/Users/nazarobod/Desktop/Second Brain/01-Education/kse-agentic-ai-school/assignments/lab2-littleman/asmt2-target/littleman"; python3 - <…` → exit 0
 - `E117` 16:32:50 ran `cd ..; git show --stat --format="%s%n%b" b5b0be1 | head -30; git log --all --format=%h -- littleman/runs/CURRENT | head -3` → exit 0
-- `E118` 16:32:56 running `cd ..; git add littleman/boards/gen/memory.py littleman/boards/memory.man littleman/cases/generated/memory-*.json littleman/cases/verifier/m…`
+- `E119` 16:32:56 ran `cd ..; git add littleman/boards/gen/memory.py littleman/boards/memory.man littleman/cases/generated/memory-*.json littleman/cases/verifier/m…` → exit 0
+- `E121` 16:33:00 finish: Memory accepted (D2, commit 15f0b84): boards/memory.man (sha 97e09cbbf319, from boards/gen/memory.py) keeps the 100 cells in a 100-value pipe ring between the main room and an echo room; per op it rotates addr steps, reads or replaces the front value, then rotates 99-addr steps, carrying op and addr as B = 100*op + addr (D1). Public 7/7 (V2), held-out seed 303 40/40 (V3), 500 reads = 1000 tokens in 464,750 ticks = 9.29% of cap (V4), multi-round persistence (V5), board-verifier NO BREAK FOUND (V6-V15, E103). Zero human interventions.
