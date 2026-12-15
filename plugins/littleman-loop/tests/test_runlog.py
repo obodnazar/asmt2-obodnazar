@@ -76,6 +76,21 @@ class RunlogTest(unittest.TestCase):
         self.assertIn("HUMAN hint", trace)
         self.assertFalse((self.project / "runs" / "CURRENT").exists())
 
+    def test_failed_command_is_logged(self):
+        self.run_cli("start", "triangle", "--brief", "brief.md")
+        self.hook({"hook_event_name": "PostToolUseFailure", "tool_name": "Bash",
+                   "tool_input": {"command": "uv run lm cases boards/triangle.man --task triangle"},
+                   "error": "Exit code 1\nFAIL case 'four' round 1: expected [10], got [6]"})
+        self.hook({"hook_event_name": "PostToolUse", "tool_name": "Bash",
+                   "tool_input": {"command": "ls"}, "tool_response": {"stdout": "boards", "stderr": ""}})
+        failed, ok = self.events("triangle")[-2:]
+        self.assertTrue(failed["failed"])
+        self.assertEqual(failed["exit_code"], 1)
+        self.assertIn("expected [10]", failed["error"])
+        self.assertEqual(ok["exit_code"], 0)
+        status = (self.project / "runs/triangle/STATUS.md").read_text()
+        self.assertIn("→ exit 1", status)
+
     def test_status_shows_waiting(self):
         self.run_cli("start", "memory", "--brief", "brief.md")
         self.hook({"hook_event_name": "PreToolUse", "tool_name": "Bash",

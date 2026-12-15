@@ -184,6 +184,8 @@ def describe(event: dict) -> str:
         if tool == "Bash":
             code = event.get("exit_code")
             mark = "" if code is None else f" → exit {code}"
+            if event.get("failed") and code is None:
+                mark = f" → FAILED: {tail(event.get('error'), 100)}"
             return f"ran `{tail(event.get('command'), 120)}`{mark}"
         if event.get("path"):
             return f"{tool} {event['path']}"
@@ -335,6 +337,18 @@ def handle_hook(payload: dict) -> None:
     elif event == "PostToolUse":
         append_event(project, task, "tool", **tool_fields(project, tool, tool_input,
                                                           payload.get("tool_response")), **common)
+    elif event == "PostToolUseFailure":
+        fields = tool_fields(project, tool, tool_input, None)
+        error = str(payload.get("error") or "")
+        fields.pop("stdout", None)
+        fields["failed"] = True
+        fields["error"] = tail(error)
+        match = re.search(r"exit code:?\s*(-?\d+)", error, re.I)
+        if match:
+            fields["exit_code"] = int(match.group(1))
+        if payload.get("is_interrupt"):
+            fields["interrupted"] = True
+        append_event(project, task, "tool", **fields, **common)
     elif event == "Notification":
         append_event(project, task, "notification", message=tail(payload.get("message"), 300), **common)
     elif event == "SubagentStop":
@@ -359,10 +373,11 @@ def tool_fields(project: Path, tool, tool_input: dict, response) -> dict:
                 fields["interrupted"] = True
         else:
             fields["stdout"] = tail(response)
-        if "exit_code" not in fields:
-            match = re.search(r"exit code (\d+)", str(response or ""), re.I)
-            if match:
-                fields["exit_code"] = int(match.group(1))
+        if "exit_code" not in fields and response is not None:
+            # Claude Code reports a non-zero exit as PostToolUseFailure, so a
+            # PostToolUse for Bash means the command exited 0.
+            fields["exit_code"] = 0
+            fields["exit_code_inferred"] = True
     elif tool in ("Write", "Edit", "MultiEdit", "NotebookEdit"):
         path = tool_input.get("file_path") or tool_input.get("notebook_path")
         fields["path"] = relative(project, path)
