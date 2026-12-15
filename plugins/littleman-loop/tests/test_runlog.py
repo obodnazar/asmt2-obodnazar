@@ -1,0 +1,119 @@
+"""Tests for scripts/runlog.py. Run: python3 -m unittest discover -s plugins/littleman-loop/tests"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "runlog.py"
+
+
+class RunlogTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.project = self.root / "littleman"
+        self.project.mkdir()
+        (self.project / "littleman-public-cases.json").write_text("{}")
+        (self.project / "brief.md").write_text("Reverse a list.\n")
+        (self.project / "board.man").write_text("+---+\n|@4H|\n+---+\n")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_cli(self, *args, stdin=None, cwd=None):
+        env = dict(os.environ, CLAUDE_PLUGIN_ROOT=str(SCRIPT.parents[1]))
+        return subprocess.run([sys.executable, str(SCRIPT), *args], input=stdin, text=True,
+                              capture_output=True, cwd=cwd or self.project, env=env)
+
+    def hook(self, payload, cwd=None):
+        payload.setdefault("cwd", str(cwd or self.project))
+        payload.setdefault("session_id", "abcdef123456")
+        return self.run_cli("hook", stdin=json.dumps(payload), cwd=cwd)
+
+    def events(self, task):
+        log = self.project / "runs" / task / "events.jsonl"
+        return [json.loads(line) for line in log.read_text().splitlines()]
+
+    def test_full_task_flow(self):
+        self.assertEqual(self.run_cli("start", "Reverse a List", "--brief", "brief.md",
+                                      "--goal", "all cases pass").returncode, 0)
+        self.assertEqual((self.project / "runs" / "CURRENT").read_text().strip(), "reverse-a-list")
+        self.hook({"hook_event_name": "UserPromptSubmit", "prompt": "use the 2-pipe idea"})
+        self.hook({"hook_event_name": "PreToolUse", "tool_name": "Bash",
+                   "tool_input": {"command": "uv run lm cases boards/reverse.man"}})
+        self.hook({"hook_event_name": "PostToolUse", "tool_name": "Bash",
+                   "tool_input": {"command": "uv run lm cases boards/reverse.man"},
+                   "tool_response": {"stdout": "FAIL case 2 round 2", "stderr": "", "exit_code": 1}})
+        self.run_cli("phase", "check", "--note", "public cases")
+        ok = self.run_cli("verify", "--board", "board.man", "--label", "public cases",
+                          "--", sys.executable, "-c", "print('8/8 passed')")
+        self.assertEqual(ok.returncode, 0)
+        bad = self.run_cli("verify", "--board", "board.man", "--label", "held-out",
+                           "--", sys.executable, "-c", "import sys; print('1 failed'); sys.exit(3)")
+        self.assertEqual(bad.returncode, 3, "verify must pass the check's exit status through")
+        self.run_cli("decision", "--choice", "revise the round reset", "--because",
+                     "round 2 failed only after round 1", "--evidence", "E4,V2")
+        self.run_cli("human", "--kind", "hint", "--text", "try the 2-pipe idea")
+        self.assertEqual(self.run_cli("finish", "--verdict", "accepted", "--summary", "done").returncode, 0)
+
+        events = self.events("reverse-a-list")
+        kinds = [e["kind"] for e in events]
+        self.assertEqual(kinds, ["task_start", "human_prompt", "tool_start", "tool", "phase",
+                                 "verify", "verify", "decision", "human", "finish"])
+        self.assertEqual([e["id"] for e in events], [f"E{i}" for i in range(1, 11)])
+        self.assertEqual(events[3]["exit_code"], 1)
+        self.assertEqual(events[6]["exit_code"], 3)
+        self.assertEqual(events[0]["plugin"]["name"], "littleman-loop")
+        sha = events[5]["board_sha"]
+        self.assertTrue((self.project / "runs" / "reverse-a-list" / "boards" / f"{sha[:12]}.man").exists())
+        self.assertIn("8/8 passed", (self.project / "runs/reverse-a-list/verify/V1.txt").read_text())
+        trace = (self.project / "runs/reverse-a-list/TRACE.md").read_text()
+        self.assertIn("D1 · revise the round reset", trace)
+        self.assertIn("Evidence `V2`: V2 held-out: exit 3", trace)
+        self.assertIn("HUMAN hint", trace)
+        self.assertFalse((self.project / "runs" / "CURRENT").exists())
+
+    def test_status_shows_waiting(self):
+        self.run_cli("start", "memory", "--brief", "brief.md")
+        self.hook({"hook_event_name": "PreToolUse", "tool_name": "Bash",
+                   "tool_input": {"command": "uv run lm run boards/memory.man"}})
+        status = (self.project / "runs/memory/STATUS.md").read_text()
+        self.assertIn("Waiting for: the command to finish", status)
+        self.run_cli("wait", "Nazar to step conformance/pipe-shift.man in the contest editor")
+        status = (self.project / "runs/memory/STATUS.md").read_text()
+        self.assertIn("Waiting for: Nazar to step", status)
+
+    def test_board_edit_records_hash(self):
+        self.run_cli("start", "triangle", "--brief", "brief.md")
+        self.hook({"hook_event_name": "PostToolUse", "tool_name": "Write",
+                   "tool_input": {"file_path": str(self.project / "board.man")}, "tool_response": {}})
+        event = self.events("triangle")[-1]
+        self.assertEqual(event["path"], "littleman/board.man")
+        self.assertEqual(len(event["board_sha"]), 64)
+
+    def test_events_without_task_go_to_unassigned(self):
+        self.hook({"hook_event_name": "Stop"})
+        self.assertEqual(self.events("_unassigned")[0]["kind"], "turn_end")
+
+    def test_hook_from_repo_root_finds_littleman(self):
+        self.hook({"hook_event_name": "Stop"}, cwd=self.root)
+        self.assertTrue((self.project / "runs" / "_unassigned" / "events.jsonl").exists())
+
+    def test_hook_is_silent_outside_a_project(self):
+        with tempfile.TemporaryDirectory() as other:
+            result = self.hook({"hook_event_name": "Stop"}, cwd=Path(other))
+            self.assertEqual(result.returncode, 0)
+            self.assertEqual(result.stdout, "")
+            self.assertFalse(any(Path(other).iterdir()))
+
+    def test_hook_never_fails_on_bad_input(self):
+        result = self.run_cli("hook", stdin="not json")
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+
+
+if __name__ == "__main__":
+    unittest.main()

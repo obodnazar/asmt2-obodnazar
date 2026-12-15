@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "asmt2-obodnazar",
+  "description": "Module 6 lab marketplace: the littleman-loop workflow plugin.",
+  "owner": {"name": "Nazar Obod"},
+  "plugins": [
+    {
+      "name": "littleman-loop",
+      "source": "./plugins/littleman-loop",
+      "description": "Observable build-check-decide workflow for the Littleman runner and boards.",
+      "version": "0.1.0"
+    }
+  ]
+}
