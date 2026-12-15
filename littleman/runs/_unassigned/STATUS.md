@@ -1,18 +1,25 @@
 # Live status · _unassigned
 
-- Updated: 2026-12-15T12:49:33+02:00
+- Updated: 2026-12-15T14:41:13+02:00
 - Phase: **—**
-- Last action: running `RUNLOG="../plugins/littleman-loop/scripts/runlog.py"; python3 $RUNLOG start runner --brief ai-coding-workflow-assignment.md --goal "A stdlib…`
-- Waiting for: the command to finish: `RUNLOG="../plugins/littleman-loop/scripts/runlog.py"; python3 $RUNLOG start runner --brief ai-coding-workflow-assignment.md --goal "A stdlib…`
-- Decisions: 0 · verification runs: 0 · human messages: 1 · other human interventions: 0
+- Last action: running `mcp_ok=1; git add ../README.md runs/_unassigned && git commit -q -m "$(cat <<'EOF' README: runner commands, public-report command and runner…`
+- Waiting for: the command to finish: `mcp_ok=1; git add ../README.md runs/_unassigned && git commit -q -m "$(cat <<'EOF' README: runner commands, public-report command and runner…`
+- Decisions: 0 · verification runs: 0 · human messages: 2 · other human interventions: 1
 
 ## Last 15 events
 
-- `E1` 12:49:11 session_start
-- `E2` 12:49:13 HUMAN: …stead of pasting them into messages): /Users/nazarobod/Library/Application Support/Claude-Account2/side-session-notes/local_88b44af0-d757-4f44-8d13-b9503a253fdf
-- `E3` 12:49:16 Skill {"skill": "littleman-loop:workflow", "args": "runner"}
-- `E4` 12:49:17 mcp__ccd_turn__update_plan …lic cases", "status": "pending"}, {"content": "Decide and commit locally", "status": "pending"}], "scope": "first_task"}
-- `E6` 12:49:22 ran `cd "/Users/nazarobod/Desktop/Second Brain/01-Education/kse-agentic-ai-school/assignments/lab2-littleman/asmt2-target"; ls -la; ls -la little…` → exit 0
-- `E8` 12:49:25 ran `cd "/Users/nazarobod/Desktop/Second Brain/01-Education/kse-agentic-ai-school/assignments/lab2-littleman/asmt2-target"; find littleman/runs p…` → exit 0
-- `E10` 12:49:29 ran `cd "/Users/nazarobod/Desktop/Second Brain/01-Education/kse-agentic-ai-school/assignments/lab2-littleman/asmt2-target"; cat plugins/littleman…` → exit 0
-- `E11` 12:49:33 running `RUNLOG="../plugins/littleman-loop/scripts/runlog.py"; python3 $RUNLOG start runner --brief ai-coding-workflow-assignment.md --goal "A stdlib…`
+- `E14` 14:31:32 ran `sed -n '1,60p' runs/runner/TRACE.md` → exit 0
+- `E15` 14:31:42 Write /Users/nazarobod/Library/Application Support/Claude-Account2/side-session-notes/local_88b44af0-d757-4f44-8d13-b9503a253fdf/runner-handover.md
+- `E16` 14:31:42 mcp__ccd_turn__wrap_up …"Shall I copy the runner commands into the root README?", "actions": [{"label": "Yes, add them"}, {"label": "Not now"}]}
+- `E17` 14:31:55 turn_end
+- `E18` 14:31:59 subagent_stop
+- `E19` 14:40:27 HUMAN: Yes, add them
+- `E20` 14:40:38 mcp__ccd_turn__update_plan …he root README", "status": "in_progress"}, {"content": "Commit locally", "status": "pending"}], "scope": "continuation"}
+- `E22` 14:40:39 HUMAN approval: Human approved copying the runner commands into the root README (outside littleman/)
+- `E23` 14:40:39 ran `python3 ../plugins/littleman-loop/scripts/runlog.py human --kind approval --text "Human approved copying the runner commands into the root R…` → exit 0
+- `E24` 14:40:43 Read README.md
+- `E25` 14:41:02 Edit README.md
+- `E26` 14:41:02 Edit README.md
+- `E28` 14:41:05 ran `cat runs/CURRENT 2>/dev/null; echo; grep -l "root README (outside" runs/*/events.jsonl; git status --short` → exit 0
+- `E29` 14:41:13 Edit README.md
+- `E30` 14:41:13 running `mcp_ok=1; git add ../README.md runs/_unassigned && git commit -q -m "$(cat <<'EOF' README: runner commands, public-report command and runner…`

@@ -66,11 +66,72 @@ python3 -m unittest discover -s plugins/littleman-loop/tests
 
 ## Run and visualize a board
 
-_Filled in after Step 2. The runner is built by the agent through the plugin; the planned interface is in [runner-contract.md](plugins/littleman-loop/skills/workflow/reference/runner-contract.md)._
+The runner is plain Python 3.11+ with no run-time dependencies: source in [`littleman/src/lm/`](littleman/src/lm/), tests in [`littleman/tests/`](littleman/tests/), full usage in [`littleman/RUNNER.md`](littleman/RUNNER.md). It was built through the plugin against [runner-contract.md](plugins/littleman-loop/skills/workflow/reference/runner-contract.md). Run every command from `littleman/`.
+
+One-time setup. This needs the network once, to fetch `pytest`; after it, everything works offline:
+
+```bash
+uv sync
+```
+
+Run a board on new input. It prints the outputs, the tick of each output, the stop reason and the tick count:
+
+```bash
+uv run lm run boards/reverse-a-list.man --input "3 8 -2 4"
+```
+
+Run one test case with all its rounds:
+
+```bash
+uv run lm case boards/reverse-a-list.man --task reverse-a-list --case "mixed sizes"
+```
+
+Write a step-through view, then open the HTML file from disk. It works offline: step with ← / →, jump to a tick, click a pipe to see the value in each of its cells:
+
+```bash
+uv run lm view boards/reverse-a-list.man --task reverse-a-list --case "mixed sizes" -o views/reverse.html
+```
+
+The brief's first board, already in the repository:
+
+```bash
+uv run lm view conformance/at4h.man --input "" -o views/at4h.html
+```
+
+Without `uv sync`, every command also runs as `PYTHONPATH=src python3 -m lm …`, and the tests as `python3 -m unittest discover -s tests`.
+
+| Exit | Stop reason |
+|---|---|
+| 0 | pass, or a free run where every man stopped |
+| 1 | `wrong-output`, `ended-before-output` |
+| 2 | `load-error:<what>@row,col` |
+| 3 | `runtime-error:<wall\|bad-op\|no-pipe\|too-many-men>@row,col` |
+| 4 | `tick-cap` (default 5,000,000; `--max-ticks N`) |
+| 5 | `unsupported:display` |
+
+The interpreter was compared with the official contest editor on 10 probe boards. All of them match exactly: [`littleman/conformance/README.md`](littleman/conformance/README.md).
 
 ## Run the public cases
 
-_Filled in after Step 2: the command that runs all four boards on the public file, and a link to `littleman/reports/public-report.md`._
+Run all four boards (`littleman/boards/<task>.man`) on [the public cases](littleman/littleman-public-cases.json). This writes [`littleman/reports/public-report.md`](littleman/reports/public-report.md), and the exit status is 0 only if every case passes:
+
+```bash
+uv run lm report
+```
+
+One task at a time, with seeded held-out cases:
+
+```bash
+uv run lm cases boards/memory.man --task memory
+```
+
+```bash
+uv run lm gen --task memory --seed 7 --count 40 -o cases/generated/memory-s7.json
+```
+
+```bash
+uv run lm cases boards/memory.man --task memory --cases cases/generated/memory-s7.json
+```
 
 ## Review the agent runs
 
@@ -79,3 +140,10 @@ _Filled in after each run. For every task this section links `littleman/runs/<ta
 - _the result it observed;_
 - _the decision it made next;_
 - _the record of human interventions._
+
+### Runner · [TRACE.md](littleman/runs/runner/TRACE.md) · accepted
+
+- **Check the agent chose:** 10 tiny probe boards, one per rule that `language.md` leaves open, plus movement, arithmetic and pipe timing. The agent ran them locally first (`V4`).
+- **Result it observed:** the editor column was empty, so the interpreter was unverified. The agent stopped for a human (`D2`). Once the human approved, it stepped the probes in the official editor. Every output, output tick and end state matched the local runner (`E213`, `E222`).
+- **Decision it made next:** accept the runner (`D3`), citing the tests (`V5`), the batch run on the public file (`V2`), the `@4H` view (`V3`) and the unchanged probe results (`V6`).
+- **Human interventions:** the reply "You step them", which let the agent use the browser for the editor comparison, and approval to edit this README. The first is listed under "Human interventions" in the trace (`E152`, `E155`). The README approval came after the run finished, so it is logged in `littleman/runs/_unassigned/events.jsonl` (`E22`). There were no manual edits.
