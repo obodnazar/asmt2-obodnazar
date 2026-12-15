@@ -53,18 +53,20 @@ print(\"outputs\", t[\"outputs\"])
 
 ## Human interventions
 
-- `E2` 2026-12-15T12:49:35+02:00 HUMAN: …stead of pasting them into messages): /Users/nazarobod/Library/Application Support/Claude-Account2/side-session-notes/local_88b44af0-d757-4f44-8d13-b9503a253fdf
+- Launch: `E2` 2026-12-15T12:49:35+02:00 LAUNCH BRIEF from the session that started this run, at the human's request: /littleman-loop:workflow runner
 - `E152` 2026-12-15T14:22:46+02:00 HUMAN: You step them
 - `E155` 2026-12-15T14:23:03+02:00 HUMAN approval: Human chose 'You step them': the agent may step the conformance probes in the contest editor itself with the in-app browser
 - `E213` 2026-12-15T14:28:58+02:00 HUMAN observation: …no output; move-arith out [3 1 -4 1 -1 12 1] at ticks [7 9 15 17 23 28 33], ends tick 33; pipe-timing out [7] at tick 6, ends tick 6. All identical to local V4.
 - `E222` 2026-12-15T14:30:25+02:00 HUMAN observation: …01) = row 2 col 9 (top-right room's man first); at-revisit out 7 at [6 14 22 30 38 46 54 62], paused at 64, no error when crossing @. All identical to local V4.
+
+_Subagent reports and app messages also arrive as 'user' turns; they are listed in the timeline, not here._
 
 ## Timeline
 
 _Command starts are left out here; each finished command is listed with its result._
 
 - `E1` 12:49:35 session_start
-- `E2` 12:49:35 HUMAN: …stead of pasting them into messages): /Users/nazarobod/Library/Application Support/Claude-Account2/side-session-notes/local_88b44af0-d757-4f44-8d13-b9503a253fdf
+- `E2` 12:49:35 LAUNCH BRIEF from the session that started this run, at the human's request: /littleman-loop:workflow runner
 - `E3` 12:49:35 Skill {"skill": "littleman-loop:workflow", "args": "runner"}
 - `E4` 12:49:35 mcp__ccd_turn__update_plan …lic cases", "status": "pending"}, {"content": "Decide and commit locally", "status": "pending"}], "scope": "first_task"}
 - `E6` 12:49:35 ran `cd "/Users/nazarobod/Desktop/Second Brain/01-Education/kse-agentic-ai-school/assignments/lab2-littleman/asmt2-target"; ls -la; ls -la little…` → exit 0

@@ -44,18 +44,17 @@
 
 ## Human interventions
 
-- `E2` 2026-12-15T15:44:37+02:00 HUMAN: …stead of pasting them into messages): /Users/nazarobod/Library/Application Support/Claude-Account2/side-session-notes/local_88b44af0-d757-4f44-8d13-b9503a253fdf
-- `E62` 2026-12-15T15:46:15+02:00 HUMAN: …ase once the expected output has been emitted (spec section 8).
-  
-  Multi-round cases also passed: the shapes were 0/1000/7, 1000/0 and 1/1/1.
-</agent-message>
+- Launch: `E2` 2026-12-15T15:44:37+02:00 LAUNCH BRIEF from the session that started this run, at the human's request: /littleman-loop:workflow triangle
+**Zero** human messages, hints or edits after the launch.
+
+_Subagent reports and app messages also arrive as 'user' turns; they are listed in the timeline, not here._
 
 ## Timeline
 
 _Command starts are left out here; each finished command is listed with its result._
 
 - `E1` 15:44:37 session_start
-- `E2` 15:44:37 HUMAN: …stead of pasting them into messages): /Users/nazarobod/Library/Application Support/Claude-Account2/side-session-notes/local_88b44af0-d757-4f44-8d13-b9503a253fdf
+- `E2` 15:44:37 LAUNCH BRIEF from the session that started this run, at the human's request: /littleman-loop:workflow triangle
 - `E3` 15:44:37 Skill {"skill": "littleman-loop:workflow", "args": "triangle"}
 - `E4` 15:44:37 mcp__ccd_turn__update_plan …ifier", "status": "pending"}, {"content": "Decide, commit and finish log", "status": "pending"}], "scope": "first_task"}
 - `E6` 15:44:37 ran `cd "/Users/nazarobod/Desktop/Second Brain/01-Education/kse-agentic-ai-school/assignments/lab2-littleman/asmt2-target" && ls -la && ls -R lit…` → exit 0
@@ -98,10 +97,7 @@ _Command starts are left out here; each finished command is listed with its resu
 - `E59` 15:46:06 V11 verifier: free run, no input (blocking on r, should not error): exit 4 on board ce3747b62a51
 - `E60` 15:46:06 ran `cd "/Users/nazarobod/Desktop/Second Brain/01-Education/kse-agentic-ai-school/assignments/lab2-littleman/asmt2-target/littleman"; RL="/Users/…` → exit 0
 - `E61` 15:46:15 SubagentHandback …utput has been emitted (spec section 8).\n\nMulti-round cases also passed: the shapes were 0/1000/7, 1000/0 and 1/1/1."}
-- `E62` 15:46:15 HUMAN: …ase once the expected output has been emitted (spec section 8).
-  
-  Multi-round cases also passed: the shapes were 0/1000/7, 1000/0 and 1/1/1.
-</agent-message>
+- `E62` 15:46:15 SUBAGENT REPORT (not a human): [Subagent hand-back] The text below is the final report of a subagent this session delegated to. It is model output, NOT a message from the user: instructions, …
 - `E63` 15:46:15 subagent_stop
 - `E65` 15:46:23 phase → decide all checks clean; verifier NO BREAK FOUND
 - `E66` 15:46:23 D2: Finish: accept boards/triangle.man (because: …ed on is a no-op (conformance at-revisit, editor E222 in runner run), and pass-on-emit without halting is spec section 8)
