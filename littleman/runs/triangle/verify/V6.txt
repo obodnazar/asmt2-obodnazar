@@ -1,0 +1,7 @@
+$ python3 -m lm cases boards/triangle.man --task triangle --cases cases/generated/triangle-max.json
+# board littleman/boards/triangle.man sha256 ce3747b62a51572f764be28efcbe6012edb79909675fa9d148de1bf71175c499
+# exit 0
+
+PASS  triangle / max n=1000  (1 round(s), 13 ticks)
+1/1 passed · largest tick count 13 (0.00% of cap 5000000)
+

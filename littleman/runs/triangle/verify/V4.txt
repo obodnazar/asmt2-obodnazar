@@ -1,0 +1,10 @@
+$ python3 -m lm run boards/triangle.man --input 1000
+# board littleman/boards/triangle.man sha256 ce3747b62a51572f764be28efcbe6012edb79909675fa9d148de1bf71175c499
+# exit 4
+
+output: 500500
+output ticks: 13
+stop reason: tick-cap
+ticks: 29
+detail: stalled: every live man is blocked and no pipe or I/O can move
+

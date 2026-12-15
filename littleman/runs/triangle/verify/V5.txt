@@ -1,0 +1,9 @@
+$ python3 -m lm cases boards/triangle.man --task triangle --cases cases/generated/triangle-multiround.json
+# board littleman/boards/triangle.man sha256 ce3747b62a51572f764be28efcbe6012edb79909675fa9d148de1bf71175c499
+# exit 0
+
+PASS  triangle / rounds 1000 0 1000  (3 round(s), 65 ticks)
+PASS  triangle / rounds 0 0  (2 round(s), 39 ticks)
+PASS  triangle / rounds 1 2 999 1000 7  (5 round(s), 117 ticks)
+3/3 passed · largest tick count 117 (0.00% of cap 5000000)
+

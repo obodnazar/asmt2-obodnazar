@@ -1,0 +1,10 @@
+$ env PYTHONPATH=src python3 -m lm cases boards/triangle.man --task triangle --cases cases/verifier/triangle-2.json
+# board littleman/boards/triangle.man sha256 ce3747b62a51572f764be28efcbe6012edb79909675fa9d148de1bf71175c499
+# exit 0
+
+PASS  triangle / V6-three  (1 round(s), 13 ticks)
+PASS  triangle / V7-odd-large  (1 round(s), 13 ticks)
+PASS  triangle / V8-even-mid  (1 round(s), 13 ticks)
+PASS  triangle / V9-501  (1 round(s), 13 ticks)
+4/4 passed · largest tick count 13 (0.00% of cap 5000000)
+

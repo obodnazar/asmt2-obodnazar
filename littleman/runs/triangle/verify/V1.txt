@@ -1,0 +1,6 @@
+$ python3 -m lm case boards/triangle.man --task triangle --case four
+# board littleman/boards/triangle.man sha256 ce3747b62a51572f764be28efcbe6012edb79909675fa9d148de1bf71175c499
+# exit 0
+
+PASS  triangle / four  (1 round(s), 13 ticks)
+

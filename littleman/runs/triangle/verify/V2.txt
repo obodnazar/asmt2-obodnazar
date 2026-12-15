@@ -1,0 +1,12 @@
+$ python3 -m lm cases boards/triangle.man --task triangle
+# board littleman/boards/triangle.man sha256 ce3747b62a51572f764be28efcbe6012edb79909675fa9d148de1bf71175c499
+# exit 0
+
+PASS  triangle / zero  (1 round(s), 13 ticks)
+PASS  triangle / one  (1 round(s), 13 ticks)
+PASS  triangle / four  (1 round(s), 13 ticks)
+PASS  triangle / ten  (1 round(s), 13 ticks)
+PASS  triangle / sixty-three  (1 round(s), 13 ticks)
+PASS  triangle / nine hundred eighty-seven  (1 round(s), 13 ticks)
+6/6 passed · largest tick count 13 (0.00% of cap 5000000)
+

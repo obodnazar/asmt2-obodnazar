@@ -1,0 +1,9 @@
+$ env PYTHONPATH=src python3 -m lm run boards/triangle.man --input  --max-ticks 200
+# board littleman/boards/triangle.man sha256 ce3747b62a51572f764be28efcbe6012edb79909675fa9d148de1bf71175c499
+# exit 4
+
+output: (none)
+stop reason: tick-cap
+ticks: 3
+detail: stalled: every live man is blocked and no pipe or I/O can move
+
