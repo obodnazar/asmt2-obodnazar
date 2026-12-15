@@ -1,0 +1,14 @@
+$ env PYTHONPATH=src python3 -m lm cases boards/reverse-a-list.man --task reverse-a-list
+# board littleman/boards/reverse-a-list.man sha256 1fbcab82f87bab1960d26ee634de7653ea424b73d460ff784f740db0a620240f
+# exit 0
+
+PASS  reverse-a-list / warm up  (3 round(s), 498 ticks)
+PASS  reverse-a-list / a single list  (1 round(s), 708 ticks)
+PASS  reverse-a-list / mixed sizes  (2 round(s), 828 ticks)
+PASS  reverse-a-list / repeats and palindromes  (3 round(s), 1442 ticks)
+PASS  reverse-a-list / extreme values  (2 round(s), 626 ticks)
+PASS  reverse-a-list / singletons  (3 round(s), 230 ticks)
+PASS  reverse-a-list / climbing lengths  (3 round(s), 2478 ticks)
+PASS  reverse-a-list / full size  (3 round(s), 5878 ticks)
+8/8 passed · largest tick count 5878 (0.12% of cap 5000000)
+

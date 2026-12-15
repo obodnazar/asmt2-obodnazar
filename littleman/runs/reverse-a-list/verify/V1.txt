@@ -1,0 +1,6 @@
+$ env PYTHONPATH=src python3 -m lm case boards/reverse-a-list.man --task reverse-a-list --case warm up
+# board littleman/boards/reverse-a-list.man sha256 1fbcab82f87bab1960d26ee634de7653ea424b73d460ff784f740db0a620240f
+# exit 0
+
+PASS  reverse-a-list / warm up  (3 round(s), 498 ticks)
+

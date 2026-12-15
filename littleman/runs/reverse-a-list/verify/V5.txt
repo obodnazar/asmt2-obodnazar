@@ -1,0 +1,10 @@
+$ env PYTHONPATH=src python3 -m lm run boards/reverse-a-list.man --input 16 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 1 -1000000 16 -1 -2 -3 -4 -5 -6 -7 -8 -9 -10 -11 -12 -13 -14 -15 1000000
+# board littleman/boards/reverse-a-list.man sha256 1fbcab82f87bab1960d26ee634de7653ea424b73d460ff784f740db0a620240f
+# exit 4
+
+output: 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 -1000000 1000000 -15 -14 -13 -12 -11 -10 -9 -8 -7 -6 -5 -4 -3 -2 -1
+output ticks: 342 548 744 930 1106 1272 1428 1574 1710 1836 1952 2058 2154 2240 2316 2382 2476 2870 3076 3272 3458 3634 3800 3956 4102 4238 4364 4480 4586 4682 4768 4844 4910
+stop reason: tick-cap
+ticks: 4965
+detail: stalled: every live man is blocked and no pipe or I/O can move
+

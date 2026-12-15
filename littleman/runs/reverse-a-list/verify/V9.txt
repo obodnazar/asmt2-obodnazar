@@ -1,0 +1,10 @@
+$ env PYTHONPATH=src python3 -m lm cases boards/reverse-a-list.man --task reverse-a-list --cases cases/verifier/reverse-a-list-4.json
+# board littleman/boards/reverse-a-list.man sha256 1fbcab82f87bab1960d26ee634de7653ea424b73d460ff784f740db0a620240f
+# exit 0
+
+PASS  reverse-a-list / V7 counter boundaries 2 then 1 then 2  (3 round(s), 402 ticks)
+PASS  reverse-a-list / V8 values equal to n and n-1 (counter confusion)  (3 round(s), 3040 ticks)
+PASS  reverse-a-list / V9 lengths 15, 14, 13  (3 round(s), 5934 ticks)
+PASS  reverse-a-list / V10 lengths 3 then 16 then 3  (3 round(s), 2934 ticks)
+4/4 passed · largest tick count 5934 (0.12% of cap 5000000)
+

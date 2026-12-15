@@ -1,0 +1,7 @@
+$ env PYTHONPATH=src python3 -m lm cases boards/reverse-a-list.man --task reverse-a-list --cases cases/generated/reverse-a-list-max.json
+# board littleman/boards/reverse-a-list.man sha256 1fbcab82f87bab1960d26ee634de7653ea424b73d460ff784f740db0a620240f
+# exit 0
+
+PASS  reverse-a-list / max: 3 rounds of 16  (3 round(s), 7250 ticks)
+1/1 passed · largest tick count 7250 (0.14% of cap 5000000)
+
