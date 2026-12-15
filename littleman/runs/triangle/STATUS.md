@@ -1,14 +1,13 @@
 # Live status · triangle
 
-- Updated: 2026-12-15T15:46:31+02:00
+- Updated: 2026-12-15T15:46:37+02:00
 - Phase: **decide**
-- Last action: running `cd .. && cat .gitignore && git log --oneline -3 -- littleman/runs/CURRENT; git add littleman/boards littleman/cases littleman/runs/triangle …`
-- Waiting for: the command to finish: `cd .. && cat .gitignore && git log --oneline -3 -- littleman/runs/CURRENT; git add littleman/boards littleman/cases littleman/runs/triangle …`
+- Last action: finish: Triangle accepted (D2, commit ea0be22): boards/triangle.man computes n(n+1)/2 in one room (r M 1 + * W 2 W / s, loops back to r). Public 6/6 (V2), held-out seed 101 40/40 (V3), multi-round (V5), n=1000 in 13 ticks (V6), board-verifier NO BREAK FOUND over 1,013 cases incl. every n 0..1000 (V7-V11). Zero human interventions.
+- Waiting for: —
 - Decisions: 2 · verification runs: 11 · human messages: 2 · other human interventions: 0
 
 ## Last 15 events
 
-- `E53` 15:46:01 V7 verifier: triangle-1 bounds/extremes/multiround: exit 0 on board ce3747b62a51
 - `E54` 15:46:01 V8 verifier: triangle-2 bounds/extremes/multiround: exit 0 on board ce3747b62a51
 - `E55` 15:46:01 V9 verifier: triangle-3 bounds/extremes/multiround: exit 0 on board ce3747b62a51
 - `E56` 15:46:01 ran `cd "/Users/nazarobod/Desktop/Second Brain/01-Education/kse-agentic-ai-school/assignments/lab2-littleman/asmt2-target/littleman"; mkdir -p ca…` → exit 0
@@ -25,4 +24,5 @@
 - `E66` 15:46:23 D2: Finish: accept boards/triangle.man (because: …ed on is a no-op (conformance at-revisit, editor E222 in runner run), and pass-on-emit without halting is spec section 8)
 - `E67` 15:46:23 ran `P="/Users/nazarobod/Desktop/Second Brain/01-Education/kse-agentic-ai-school/assignments/lab2-littleman/asmt2-target/plugins/littleman-loop/s…` → exit 0
 - `E69` 15:46:26 ran `P="/Users/nazarobod/Desktop/Second Brain/01-Education/kse-agentic-ai-school/assignments/lab2-littleman/asmt2-target/plugins/littleman-loop/s…` → exit 0
-- `E70` 15:46:31 running `cd .. && cat .gitignore && git log --oneline -3 -- littleman/runs/CURRENT; git add littleman/boards littleman/cases littleman/runs/triangle …`
+- `E71` 15:46:32 ran `cd .. && cat .gitignore && git log --oneline -3 -- littleman/runs/CURRENT; git add littleman/boards littleman/cases littleman/runs/triangle …` → exit 0
+- `E73` 15:46:37 finish: Triangle accepted (D2, commit ea0be22): boards/triangle.man computes n(n+1)/2 in one room (r M 1 + * W 2 W / s, loops back to r). Public 6/6 (V2), held-out seed 101 40/40 (V3), multi-round (V5), n=1000 in 13 ticks (V6), board-verifier NO BREAK FOUND over 1,013 cases incl. every n 0..1000 (V7-V11). Zero human interventions.

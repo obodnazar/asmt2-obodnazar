@@ -34,3 +34,12 @@ A=n B=n A=1 A=n+1 A=n(n+1) A=n,B=n(n+1) A=2 A=n(n+1),B=2 A=n(n+1)/2 send
 - Only one incoming pipe (from `I`) and one outgoing pipe (to `O`), so "nearest pipe" cannot pick
   the wrong one.
 - Tick estimate: about 15 ticks per answer plus a few ticks of pipe latency, independent of `n`.
+
+## After finish
+
+Accepted (D2, commit ea0be22). A note on the trace: its "Human interventions" lists `E2` and
+`E62`, and neither came from the human. `E2` is the task message from the parent Claude session
+that started this run. `E62` is the `board-verifier` subagent's hand-back, which the hook
+recorded as a human message. The human made no hint, approval, edit or instruction in this run.
+That misclassification is a plugin hook issue, left for the human. The plugin is outside
+`littleman/`.
