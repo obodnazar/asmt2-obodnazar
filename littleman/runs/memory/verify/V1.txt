@@ -1,0 +1,6 @@
+$ python3 -m lm case boards/memory.man --task memory --case fresh cell reads zero
+# board littleman/boards/memory.man sha256 97e09cbbf3199a45536aaa9ebaa77dc318add1dc82853b71459f4d38b7050832
+# exit 0
+
+PASS  memory / fresh cell reads zero  (1 round(s), 910 ticks)
+

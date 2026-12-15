@@ -1,0 +1,18 @@
+{
+ "memory": [
+  {
+   "name": "V3 smallest: single read of cell 0",
+   "rounds": [
+    {
+     "in": [
+      0,
+      0
+     ],
+     "out": [
+      0
+     ]
+    }
+   ]
+  }
+ ]
+}

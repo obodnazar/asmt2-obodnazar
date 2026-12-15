@@ -1,0 +1,9 @@
+$ python3 -m lm cases boards/memory.man --task memory --cases cases/generated/memory-max.json
+# board littleman/boards/memory.man sha256 97e09cbbf3199a45536aaa9ebaa77dc318add1dc82853b71459f4d38b7050832
+# exit 0
+
+PASS  memory / max ops: 500 reads, 1000 tokens  (1 round(s), 464694 ticks)
+PASS  memory / max ops: 500 reads of address 99  (1 round(s), 464750 ticks)
+PASS  memory / 1000 tokens: 34 writes then reads to fill  (1 round(s), 448414 ticks)
+3/3 passed · largest tick count 464750 (9.29% of cap 5000000)
+

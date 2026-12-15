@@ -1,0 +1,7 @@
+$ env PYTHONPATH=src python3 -m lm cases boards/memory.man --task memory --cases cases/verifier/memory-9.json
+# board littleman/boards/memory.man sha256 97e09cbbf3199a45536aaa9ebaa77dc318add1dc82853b71459f4d38b7050832
+# exit 0
+
+PASS  memory / V9 round of 100 writes with no output, then round of reads  (2 round(s), 98190 ticks)
+1/1 passed · largest tick count 98190 (1.96% of cap 5000000)
+

@@ -1,0 +1,13 @@
+$ python3 -m lm cases boards/memory.man --task memory
+# board littleman/boards/memory.man sha256 97e09cbbf3199a45536aaa9ebaa77dc318add1dc82853b71459f4d38b7050832
+# exit 0
+
+PASS  memory / fresh cell reads zero  (1 round(s), 910 ticks)
+PASS  memory / write then read  (1 round(s), 1870 ticks)
+PASS  memory / overwrite  (1 round(s), 4638 ticks)
+PASS  memory / boundary addresses and values  (1 round(s), 4998 ticks)
+PASS  memory / write zero, trailing write  (1 round(s), 4670 ticks)
+PASS  memory / reads only  (1 round(s), 5390 ticks)
+PASS  memory / interleaved cells  (1 round(s), 116214 ticks)
+7/7 passed · largest tick count 116214 (2.32% of cap 5000000)
+

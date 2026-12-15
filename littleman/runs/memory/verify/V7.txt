@@ -1,0 +1,7 @@
+$ env PYTHONPATH=src python3 -m lm cases boards/memory.man --task memory --cases cases/verifier/memory-2.json
+# board littleman/boards/memory.man sha256 97e09cbbf3199a45536aaa9ebaa77dc318add1dc82853b71459f4d38b7050832
+# exit 0
+
+PASS  memory / V2 max tokens: 100 writes then 350 random reads  (1 round(s), 417590 ticks)
+1/1 passed · largest tick count 417590 (8.35% of cap 5000000)
+
