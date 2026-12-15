@@ -1,15 +1,13 @@
 # Live status · _unassigned
 
-- Updated: 2026-12-15T14:41:13+02:00
+- Updated: 2026-12-15T14:41:32+02:00
 - Phase: **—**
-- Last action: running `mcp_ok=1; git add ../README.md runs/_unassigned && git commit -q -m "$(cat <<'EOF' README: runner commands, public-report command and runner…`
-- Waiting for: the command to finish: `mcp_ok=1; git add ../README.md runs/_unassigned && git commit -q -m "$(cat <<'EOF' README: runner commands, public-report command and runner…`
+- Last action: turn_end
+- Waiting for: a human: the agent ended its turn
 - Decisions: 0 · verification runs: 0 · human messages: 2 · other human interventions: 1
 
 ## Last 15 events
 
-- `E14` 14:31:32 ran `sed -n '1,60p' runs/runner/TRACE.md` → exit 0
-- `E15` 14:31:42 Write /Users/nazarobod/Library/Application Support/Claude-Account2/side-session-notes/local_88b44af0-d757-4f44-8d13-b9503a253fdf/runner-handover.md
 - `E16` 14:31:42 mcp__ccd_turn__wrap_up …"Shall I copy the runner commands into the root README?", "actions": [{"label": "Yes, add them"}, {"label": "Not now"}]}
 - `E17` 14:31:55 turn_end
 - `E18` 14:31:59 subagent_stop
@@ -22,4 +20,6 @@
 - `E26` 14:41:02 Edit README.md
 - `E28` 14:41:05 ran `cat runs/CURRENT 2>/dev/null; echo; grep -l "root README (outside" runs/*/events.jsonl; git status --short` → exit 0
 - `E29` 14:41:13 Edit README.md
-- `E30` 14:41:13 running `mcp_ok=1; git add ../README.md runs/_unassigned && git commit -q -m "$(cat <<'EOF' README: runner commands, public-report command and runner…`
+- `E31` 14:41:14 ran `mcp_ok=1; git add ../README.md runs/_unassigned && git commit -q -m "$(cat <<'EOF' README: runner commands, public-report command and runner…` → exit 0
+- `E32` 14:41:23 mcp__ccd_turn__wrap_up …commands point to boards/*.man files that won't exist until the triangle, reverse-a-list, memory and matmul tasks run."}
+- `E33` 14:41:32 turn_end
