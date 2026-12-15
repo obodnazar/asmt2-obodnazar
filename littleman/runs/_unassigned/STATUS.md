@@ -1,15 +1,13 @@
 # Live status · _unassigned
 
-- Updated: 2026-12-15T15:46:48+02:00
+- Updated: 2026-12-15T15:47:01+02:00
 - Phase: **—**
-- Last action: running `cat >> runs/triangle/NOTES.md <<'EOF' ## After finish Accepted (D2, commit ea0be22). A note on the trace: its "Human interventions" lists `E…`
-- Waiting for: the command to finish: `cat >> runs/triangle/NOTES.md <<'EOF' ## After finish Accepted (D2, commit ea0be22). A note on the trace: its "Human interventions" lists `E…`
+- Last action: running `cd .. && git add littleman/runs && git commit -q -m "Triangle notes: describe the accepted loop path Co-Authored-By: Claude Opus 5.5 <norepl…`
+- Waiting for: the command to finish: `cd .. && git add littleman/runs && git commit -q -m "Triangle notes: describe the accepted loop path Co-Authored-By: Claude Opus 5.5 <norepl…`
 - Decisions: 0 · verification runs: 0 · human messages: 3 · other human interventions: 1
 
 ## Last 15 events
 
-- `E28` 14:41:05 ran `cat runs/CURRENT 2>/dev/null; echo; grep -l "root README (outside" runs/*/events.jsonl; git status --short` → exit 0
-- `E29` 14:41:13 Edit README.md
 - `E31` 14:41:14 ran `mcp_ok=1; git add ../README.md runs/_unassigned && git commit -q -m "$(cat <<'EOF' README: runner commands, public-report command and runner…` → exit 0
 - `E32` 14:41:23 mcp__ccd_turn__wrap_up …commands point to boards/*.man files that won't exist until the triangle, reverse-a-list, memory and matmul tasks run."}
 - `E33` 14:41:32 turn_end
@@ -22,4 +20,6 @@
 - `E42` 15:44:30 ran `cat ai-coding-workflow-assignment.md; cat RUNNER.md; cat conformance/README.md` → exit 0
 - `E44` 15:44:33 ran `P="/Users/nazarobod/Desktop/Second Brain/01-Education/kse-agentic-ai-school/assignments/lab2-littleman/asmt2-target/plugins/littleman-loop";…` → exit 0
 - `E46` 15:46:38 ran `P="/Users/nazarobod/Desktop/Second Brain/01-Education/kse-agentic-ai-school/assignments/lab2-littleman/asmt2-target/plugins/littleman-loop/s…` → exit 0
-- `E47` 15:46:48 running `cat >> runs/triangle/NOTES.md <<'EOF' ## After finish Accepted (D2, commit ea0be22). A note on the trace: its "Human interventions" lists `E…`
+- `E48` 15:46:54 ran `cat >> runs/triangle/NOTES.md <<'EOF' ## After finish Accepted (D2, commit ea0be22). A note on the trace: its "Human interventions" lists `E…` → exit 0
+- `E50` 15:47:00 ran `python3 - <<'EOF' p='runs/triangle/NOTES.md'; s=open(p).read() old=""" row 3 (spaces only), `^` under `@`, north onto `@` (no-op, confirmed …` → exit 128
+- `E51` 15:47:01 running `cd .. && git add littleman/runs && git commit -q -m "Triangle notes: describe the accepted loop path Co-Authored-By: Claude Opus 5.5 <norepl…`

@@ -29,8 +29,9 @@ A=n B=n A=1 A=n+1 A=n(n+1) A=n,B=n(n+1) A=2 A=n(n+1),B=2 A=n(n+1)/2 send
   step so the divisor 2 can be loaded, then swaps back. `/` is floored division and `n(n+1)` is
   even and non-negative, so it is exact.
 - Path: a rectangle. East along row 2 through the instructions, `v` at the east end, west along
-  row 3 (spaces only), `^` under `@`, north onto `@` (no-op, confirmed by `at-revisit`), then east
-  again to `r`, which blocks until the next round's input.
+  row 3 (spaces only), `^` under the `>` next to `@`, north onto `>`, then east again to `r`, which
+  blocks until the next round's input. `@` is only on the first walk. The first drawing put `^`
+  under `@`, and the man walked north past `@` into the wall (`runtime-error:wall@1,7`).
 - Only one incoming pipe (from `I`) and one outgoing pipe (to `O`), so "nearest pipe" cannot pick
   the wrong one.
 - Tick estimate: about 15 ticks per answer plus a few ticks of pipe latency, independent of `n`.
