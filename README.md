@@ -12,7 +12,7 @@ Individual assignment repository of Nazar Obod (`obodnazar`). It holds:
 
 ## Install and invoke the plugin
 
-**Plugin:** `littleman-loop`, version `0.1.3`. The exact revision used in each agent run is recorded at the top of that run's `TRACE.md`. That record holds the version, a content digest of the plugin files, and the repository commit.
+**Plugin:** `littleman-loop`, version `0.1.4`. The exact revision used in each agent run is recorded at the top of that run's `TRACE.md`. That record holds the version, a content digest of the plugin files, and the repository commit.
 
 You need Claude Code 2.1.x and Python 3.9+ on `PATH`; the hooks call `python3`.
 
@@ -147,3 +147,28 @@ _Filled in after each run. For every task this section links `littleman/runs/<ta
 - **Result it observed:** the editor column was empty, so the interpreter was unverified. The agent stopped for a human (`D2`). Once the human approved, it stepped the probes in the official editor. Every output, output tick and end state matched the local runner (`E213`, `E222`).
 - **Decision it made next:** accept the runner (`D3`), citing the tests (`V5`), the batch run on the public file (`V2`), the `@4H` view (`V3`) and the unchanged probe results (`V6`).
 - **Human interventions:** the reply "You step them", which let the agent use the browser for the editor comparison, and approval to edit this README. The first is listed under "Human interventions" in the trace (`E152`, `E155`). The README approval came after the run finished, so it is logged in `littleman/runs/_unassigned/events.jsonl` (`E22`). There were no manual edits. `E213` and `E222` appear in the trace as "HUMAN observation", but the agent stepped the editor itself; plugin 0.1.2 records that case as an agent observation (`runlog.py observe`) for later tasks.
+
+### Triangle (practice) · [TRACE.md](littleman/runs/triangle/TRACE.md) · accepted
+
+A rehearsal of the board workflow on the ungraded task. The board computes n(n+1)/2 in 13 ticks for any n. It passed public 6/6 and held-out 40/40, and the board-verifier found no break. There were zero human interventions after the launch.
+
+### Reverse a List · [TRACE.md](littleman/runs/reverse-a-list/TRACE.md) · accepted
+
+- **Check the agent chose:** apart from public (`V2`) and held-out seed 202 (`V3`, 40 cases including n = 1, n = 16, ±10⁶ and repeated rounds), it fed all three rounds of a case at once (`V5`). If the board read one value too many or left anything in its storage ring, the outputs of the rounds would run together.
+- **Result it observed:** the output was exactly the three reversals in sequence. Each round consumes n + 1 values and the ring is empty between rounds. The largest input takes 7,250 ticks, 0.14% of the cap (`V4`). The board-verifier wrote 10 cases of its own and found no break (`V6`–`V9`). It flagged that the ring's margin depends on how a full pipe shifts (language.md OPEN 1).
+- **Decision it made next:** accept (`D2`). The agent answered the verifier's caveat with the `pipe-burst` probe, which the contest editor confirmed in the runner task. It recorded that the ring still works at n = 25, 9 values beyond the limit (`V11`).
+- **Human interventions:** none after the launch command.
+
+### Memory · [TRACE.md](littleman/runs/memory/TRACE.md) · accepted
+
+- **Check the agent chose:** a worst case of 500 reads, which is 1,000 tokens, timed against the cap (`V4`). It also ran multi-round cases where input is withheld, to prove the 100 cells keep their values across rounds (`V5`).
+- **Result it observed:** the worst case takes 464,750 ticks, 9.29% of the cap, and state survives between rounds. Public 7/7 (`V2`), held-out seed 303 40/40 (`V3`). The board-verifier found no break on 10 cases of its own (`V6`–`V15`). The nearest-pipe distance margins it measured, at least 7, cover the at least 5 that the generator asserts.
+- **Decision it made next:** accept (`D2`). It rejected two alternatives in writing: shortening the loops for speed, since 9% of the cap is enough, and stopping to probe nearest-pipe distance in the editor, since margins of at least 5 mean a probe would not change the board.
+- **Human interventions:** none after the launch command.
+
+### Matrix Multiply · [TRACE.md](littleman/runs/matmul/TRACE.md) · accepted
+
+- **Check the agent chose:** the largest product, 16×16×16, timed separately with B all positive and all negative (`V18`). It also ran held-out seed 404 (`V3`, 40 cases: 2×2×2, all 99, all −99, mixed signs, zero rows, identity). The board-verifier ran 84 cases of its own, including sums equal to the board's marker constants −1000 and −2000 (`V5`–`V17`).
+- **Result it observed:** the worst case takes 517,035 ticks, 10.34% of the cap. Public 7/7 (`V2`), held-out 40/40, and no break from the verifier. The agent also found a fault in its own evidence. The tick-budget run and a background held-out run overlapped and were both recorded as `V3`, so the tick-budget output had no file of its own.
+- **Decision it made next:** it did not edit the plugin, because that needs a human. It kept `V3` as the held-out run and re-ran the tick budget alone as `V18` (`D2`). It then accepted with zero retries (`D3`). Plugin 0.1.4 fixes the clash: `runlog.py verify` now reserves each `V` id when the run starts.
+- **Human interventions:** one message, «продовжуй» ("continue"), sent on 17 Dec to resume the session after it paused overnight (`E28`). It carried no hint or edit.

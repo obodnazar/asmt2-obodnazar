@@ -538,7 +538,17 @@ def cmd_verify(args) -> int:
     if not board.is_file():
         sys.exit(f"runlog: board {board} not found")
     folder = task_dir(project, task)
+    output_dir = folder / "verify"
+    output_dir.mkdir(exist_ok=True)
+    # Reserve the id now by creating its file exclusively: two checks that
+    # overlap (one in the background, or a subagent's) must not share an id.
     number = sum(1 for e in read_events(project, task) if e["kind"] == "verify") + 1
+    while True:
+        try:
+            os.close(os.open(output_dir / f"V{number}.txt", os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+            break
+        except FileExistsError:
+            number += 1
     board_sha = sha256_file(board)
     copies = folder / "boards"
     copies.mkdir(exist_ok=True)
@@ -546,8 +556,6 @@ def cmd_verify(args) -> int:
     if not copy.exists():
         copy.write_bytes(board.read_bytes())
     proc = subprocess.run(command, capture_output=True, text=True)
-    output_dir = folder / "verify"
-    output_dir.mkdir(exist_ok=True)
     output = output_dir / f"V{number}.txt"
     shown = " ".join(command)
     output.write_text(

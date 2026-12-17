@@ -146,6 +146,21 @@ class RunlogTest(unittest.TestCase):
         status = (self.project / "runs/triangle/STATUS.md").read_text()
         self.assertIn("human messages: 1", status)
 
+    def test_overlapping_verify_runs_get_distinct_ids(self):
+        import subprocess, sys, time
+        self.run_cli("start", "matmul", "--brief", "brief.md")
+        board = self.project / "b.man"
+        board.write_text("@\n")
+        script = Path(__file__).resolve().parents[1] / "scripts" / "runlog.py"
+        slow = subprocess.Popen([sys.executable, str(script), "verify", "--board", str(board),
+                                 "--label", "slow", "--", sys.executable, "-c", "import time; time.sleep(1.5)"],
+                                cwd=self.project, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        time.sleep(0.5)
+        self.run_cli("verify", "--board", str(board), "--label", "fast", "--", sys.executable, "-c", "pass")
+        slow.communicate(timeout=30)
+        ids = sorted(f.name for f in (self.project / "runs/matmul/verify").iterdir())
+        self.assertEqual(ids, ["V1.txt", "V2.txt"])
+
     def test_status_shows_waiting(self):
         self.run_cli("start", "memory", "--brief", "brief.md")
         self.hook({"hook_event_name": "PreToolUse", "tool_name": "Bash",
