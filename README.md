@@ -9,6 +9,10 @@ Individual assignment repository of Nazar Obod (`obodnazar`). It holds:
 | [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | Marketplace `asmt2-obodnazar` |
 | [`plugins/littleman-loop/`](plugins/littleman-loop/) | The workflow plugin: skills, verifier subagent, run-log hooks |
 | `littleman/` | The target project: runner, visualizer, boards and agent runs, produced through the plugin |
+| [`littleman/src/lm/`](littleman/src/lm/) | Runner and visualizer source ([`viewer.py`](littleman/src/lm/viewer.py)) |
+| Boards | [`triangle.man`](littleman/boards/triangle.man) · [`reverse-a-list.man`](littleman/boards/reverse-a-list.man) · [`memory.man`](littleman/boards/memory.man) · [`matmul.man`](littleman/boards/matmul.man), each written by its generator in [`littleman/boards/gen/`](littleman/boards/gen/) |
+| [`littleman/runs/`](littleman/runs/) | Saved agent runs: [runner](littleman/runs/runner/TRACE.md) · [triangle](littleman/runs/triangle/TRACE.md) · [reverse-a-list](littleman/runs/reverse-a-list/TRACE.md) · [memory](littleman/runs/memory/TRACE.md) · [matmul](littleman/runs/matmul/TRACE.md) |
+| [`littleman/reports/public-report.md`](littleman/reports/public-report.md) | Full public test report: 28/28 cases pass |
 
 ## Install and invoke the plugin
 
