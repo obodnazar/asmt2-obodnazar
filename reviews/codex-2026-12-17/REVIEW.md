@@ -6,7 +6,7 @@
 
 Review scores out of 10 — interpreter **7**, graded boards **9**, harness **9**, fresh-clone reproducibility **5**, plugin and observability **7**, other rubric and defence requirements **8**.
 
-The largest remaining execution uncertainty is official pipe timing. The recorded comparison cannot distinguish the two shift rules I tested. Neither rule broke the three board cases I tried under both.
+The recorded comparison cannot establish the official pipe shift order. All 61 graded-board cases finished at identical ticks under both rules I tested.
 
 ## 2. Findings
 
@@ -33,12 +33,27 @@ $ git ls-remote https://github.com/obodnazar/asmt2-obodnazar.git HEAD
 ```text
 $ PYTHONPATH=src .venv/bin/python "$C/shift_probe.py"
 cascade pipe-burst [1, 2, 3, 4] [13, 15, 17, 19] halted 19
-snapshot pipe-burst [1, 2, 3, 4] [13, 15, 17, 19] halted 19
 cascade consecutive sends [1, 1] [5, 6] halted 6
+cascade reverse-a-list 26/26 passed max ticks 7250
+cascade memory 12/12 passed max ticks 464750
+cascade matmul 23/23 passed max ticks 505899
+snapshot pipe-burst [1, 2, 3, 4] [13, 15, 17, 19] halted 19
 snapshot consecutive sends [1, 1] [5, 7] halted 7
+snapshot reverse-a-list 26/26 passed max ticks 7250
+reverse-a-list different finish ticks 0
+snapshot memory 12/12 passed max ticks 464750
+memory different finish ticks 0
+snapshot matmul 23/23 passed max ticks 505899
+matmul different finish ticks 0
 ```
 
-**Impact and smallest fix** — All three graded boards store values in pipe rings. Reverse D2 explicitly relies on this probe, as does Memory's acceptance rationale. The maximum three-list case, a 100-cell round-persistence case, and a full-size signed matrix passed under both interpretations at 7,250, 325,550 and 504,747 ticks respectively. Amend the claim and record the second output tick for the consecutive-send board in the official editor before treating the rule as settled. The existing pipe-timing comparison still meets the course minimum.
+**Impact and smallest fix** — All three graded boards store values in pipe rings. Reverse D2 explicitly relies on this probe, as does Memory's acceptance rationale. The uncertainty affects confidence in those decisions. Changing the shift rule left the verdict and finish tick identical for all 22 public and 39 new cases on the three graded boards. Amend the claim and record the second output tick for the consecutive-send board below in the official editor before treating the rule as settled. The existing pipe-timing comparison still meets the course minimum.
+
+```text
++-----+   +-+
+|@1ssH|>->|O|
++-----+   +-+
+```
 
 ### 3. Major — valid pipes attached to ordinary room corners disappear or fail to load
 
@@ -61,6 +76,8 @@ stop reason: load-error:pipe-into-corner@3,8
 ```text
 $ uv run lm case boards/matmul.man --task matmul --case 2x2 warm up
 lm: error: unrecognized arguments: warm up
+$ uv run lm case boards/matmul.man --task matmul --case '2x2 warm up'
+PASS  matmul / 2x2 warm up  (1 round(s), 3179 ticks)
 ```
 
 **Impact and smallest fix** — Verification reproducibility for Reverse, Memory, Matrix Multiply and the runner trace. The saved board hashes and outputs are available. Record argv as JSON and use `shlex.join(command)` for the displayed POSIX command. Supply corrected copyable commands in the README for historical examples, especially Reverse V5. Preserve the original events.
@@ -123,7 +140,17 @@ ticks: 279
 detail: stalled: every live man is blocked and no pipe or I/O can move
 ```
 
-**Impact and smallest fix** — README and live defence for streaming boards. Document the expected exit 4 beside the free run and give a fresh one-case JSON with the same input/output and a copyable `lm case` command for an exit-zero demonstration.
+**Impact and smallest fix** — README and live defence for streaming boards. Document the expected exit 4 beside the free run. A checked demonstration with fresh input can use the included review case. Both commands below returned zero.
+
+```text
+$ uv run lm case boards/reverse-a-list.man --task reverse-a-list --cases "$C/reverse-a-list.json" --case 'lengths 16-1'
+PASS  reverse-a-list / lengths 16-1  (2 round(s), 2476 ticks)
+$ uv run lm view boards/reverse-a-list.man --task reverse-a-list --cases "$C/reverse-a-list.json" --case 'lengths 16-1' -o views/review.html
+PASS  reverse-a-list / lengths 16-1  (2 round(s), 2476 ticks)
+wrote views/review.html (2477 frames)
+```
+
+Open the view at tick **2,381**. The last value of the first list, −845835, is still in the output pipe. Step once to see output 16 and the release of the second list, then once more to see its count enter the input pipe. This shows why testing the ring across round boundaries mattered in [Reverse D2](../../littleman/runs/reverse-a-list/TRACE.md#decisions-and-the-evidence-behind-them).
 
 ### 9. Minor — README paths and revision links need correction
 

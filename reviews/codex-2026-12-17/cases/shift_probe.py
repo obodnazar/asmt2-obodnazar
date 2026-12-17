@@ -4,7 +4,7 @@ import textwrap
 from pathlib import Path
 
 from lm import machine
-from lm.harness import load_board, load_cases, run_case, run_free
+from lm.harness import DEFAULT_CASES, load_board, load_cases, run_case, run_free
 from lm.parser import parse_board
 
 # Change only the vacancy test, on an in-memory copy of the reviewed step method.
@@ -16,6 +16,7 @@ source = source.replace("and vals[i + 1] is None:", "and before[i + 1] is None:"
 variant = {}
 exec(source, vars(machine), variant)
 
+baseline = {}
 for label, step in [("cascade", machine.Machine.step), ("snapshot", variant["step"])]:
     machine.Machine.step = step
     for name, board in [
@@ -25,6 +26,18 @@ for label, step in [("cascade", machine.Machine.step), ("snapshot", variant["ste
         res = run_free(board, [])
         print(label, name, res.output, res.output_ticks, res.reason, res.tick)
     for task in ["reverse-a-list", "memory", "matmul"]:
-        cases = load_cases(Path(__file__).with_name(task + ".json"), task)
-        res = run_case(load_board("boards/" + task + ".man"), cases[0], task)
-        print(label, task, res.reason, res.tick)
+        board = load_board("boards/" + task + ".man")
+        cases = load_cases(DEFAULT_CASES, task)
+        cases.extend(load_cases(Path(__file__).with_name(task + ".json"), task))
+        results = [run_case(board, case, task) for case in cases]
+        ticks = [result.tick for result in results]
+        passed = sum(result.passed for result in results)
+        print(label, task, f"{passed}/{len(cases)} passed", "max ticks", max(ticks))
+        if label == "cascade":
+            baseline[task] = ticks
+        else:
+            differences = sum(a != b for a, b in zip(baseline[task], ticks))
+            print(task, "different finish ticks", differences)
+        for result in results:
+            if not result.passed:
+                print(result.report())
