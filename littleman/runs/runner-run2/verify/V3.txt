@@ -1,0 +1,10 @@
+$ uv run lm report
+# board littleman/boards/matmul.man sha256 bb8d59a79b6fcac6950f61d82bf6be8ea155fcb5a7dffb7a85cab249cec1a04f
+# exit 0
+
+triangle: 6/6 passed · largest tick count 13 (0.00% of cap 5000000)
+reverse-a-list: 8/8 passed · largest tick count 5878 (0.12% of cap 5000000)
+memory: 7/7 passed · largest tick count 116214 (2.32% of cap 5000000)
+matmul: 7/7 passed · largest tick count 505899 (10.12% of cap 5000000)
+report written to reports/public-report.md
+

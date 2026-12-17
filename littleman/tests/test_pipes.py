@@ -1,9 +1,11 @@
 """Pipes (language.md §4) and I/O rooms (§7)."""
 
+import os
 import unittest
 
 from helpers import B, ECHO, PIPE_TIMING, machine, man, run
 
+from lm.harness import run_free
 from lm.machine import Machine, Man
 from lm.parser import LoadError, parse_board
 
@@ -51,6 +53,60 @@ class TestPipeParsing(unittest.TestCase):
         self.assertLoadError(B("+-+     +-+", "| |>- ->| |", "+-+     +-+"), "broken-pipe")
 
 
+class TestCornerEndpoints(unittest.TestCase):
+    """Review finding 3: ordinary rooms take pipes at their corners; displays do not."""
+
+    def assertLoadError(self, text, reason):
+        with self.assertRaises(LoadError) as ctx:
+            parse_board(text)
+        self.assertEqual(ctx.exception.reason, reason, str(ctx.exception))
+
+    def test_corner_to_corner_carries_a_value(self):
+        text = B(
+            "+----+>-->+---------+",
+            "|@7sH|    |@.....rH |",
+            "+----+    +---------+",
+        )
+        p = parse_board(text).pipes[0]
+        self.assertEqual(p.cells, [(0, 6), (0, 7), (0, 8), (0, 9)])
+        self.assertEqual((p.src_side, p.dst_side), ("E", "W"))
+        m = run(text)
+        self.assertEqual(m.stop.reason, "halted")
+        self.assertEqual(man(m, 1).A, 7)
+
+    def test_review_fixtures_load(self):
+        # corner-source.man used to lose its pipe, corner-dest.man failed with pipe-into-corner
+        src = parse_board(B("+---+>->+---+", "|@1s|   |@rH|", "+---+   +---+"))
+        self.assertEqual([(p.src_side, p.dst_side) for p in src.pipes], [("E", "W")])
+        dst = parse_board(B("        +---+", "+---+   |@rH|", "|@1s|>->+---+", "+---+"))
+        self.assertEqual([(p.src_side, p.dst_side) for p in dst.pipes], [("E", "W")])
+
+    def test_u_turns_away_from_the_side_a_corner_pipe_enters(self):
+        # The pipe arrives heading south at the lower room's top-left corner: it enters the
+        # north side, so U turns the receiver south, onto the H below it.
+        text = B(
+            "+----+",
+            "|@7sH|>-v",
+            "+----+  v",
+            "        +-----+",
+            "        |@ U  |",
+            "        |  H  |",
+            "        +-----+",
+        )
+        self.assertEqual(parse_board(text).pipes[0].dst_side, "N")
+        m = run(text)
+        x = man(m, 1)
+        self.assertEqual((m.stop.reason, x.A, x.r, x.c), ("halted", 7, 5, 11))
+
+    def test_display_corners_still_reject_pipes(self):
+        self.assertLoadError(
+            B("+---+>-->+==+", "|@1s|    :  :", "+---+    +==+"), "load-error:pipe-into-display-corner@1,9"
+        )
+        self.assertLoadError(
+            B("+==+>-->+---+", ":  :    |@rH|", "+==+    +---+"), "load-error:pipe-from-display-corner@1,5"
+        )
+
+
 class TestPipeTiming(unittest.TestCase):
     def test_send_moves_next_tick_and_flushes_after_halt(self):
         m = run(PIPE_TIMING)
@@ -78,6 +134,17 @@ class TestPipeTiming(unittest.TestCase):
         self.assertEqual((m.pipes[0], m.output), ([1, 2, 3, None], [4]))
         m.step()  # the whole run moves one cell, then 3 is emitted
         self.assertEqual((m.pipes[0], m.output), ([None, 1, 2, None], [4, 3]))
+
+    def test_consecutive_send_probe(self):
+        # conformance/consecutive-send.man (review finding 2). The whole run advances together,
+        # so the second value is emitted one tick after the first. A rule that moves a value
+        # only into a cell free at the start of the tick would emit it at tick 7 instead.
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "conformance", "consecutive-send.man")
+        with open(path) as fh:
+            text = fh.read()
+        self.assertEqual(text, B("+-----+   +-+", "|@1ssH|>->|O|", "+-----+   +-+"))
+        res = run_free(parse_board(text), [])
+        self.assertEqual((res.output, res.output_ticks, res.reason, res.tick), ([1, 1], [5, 6], "halted", 6))
 
     def test_capacity_and_blocking_on_send(self):
         m = run(B(

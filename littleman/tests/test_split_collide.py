@@ -6,7 +6,7 @@ from helpers import B, machine, one_row, run
 
 import lm.machine as machine_mod
 from lm.machine import Man, UnsupportedFeature
-from lm.parser import parse_board
+from lm.parser import LoadError, parse_board
 
 SPLIT = B(
     "+---+",
@@ -69,6 +69,28 @@ class TestSplit(unittest.TestCase):
             self.assertTrue(m.stop.reason.startswith("runtime-error:too-many-men"))
         finally:
             machine_mod.MAX_MEN = old
+
+
+class TestStartupMenLimit(unittest.TestCase):
+    """Review finding 10: the live-men limit also holds for the men spawned at the start."""
+
+    @staticmethod
+    def rooms(count):
+        # `count` separate one-man rooms, 256 per strip, in reading order
+        lines = []
+        for first in range(0, count, 256):
+            n = min(256, count - first)
+            lines += [" ".join([row] * n) for row in ("+--+", "|@H|", "+--+")] + [""]
+        return "\n".join(lines)
+
+    def test_65536_men_load(self):
+        self.assertEqual(len(parse_board(self.rooms(65536)).spawns), 65536)
+
+    def test_65537_men_are_a_load_error_at_the_last_spawn(self):
+        with self.assertRaises(LoadError) as ctx:
+            parse_board(self.rooms(65537))
+        # the 65,537th '@' is the first room of strip 257: file row 4*256 + 2, column 2
+        self.assertEqual(ctx.exception.reason, "load-error:too-many-men@1026,2")
 
 
 class TestTouching(unittest.TestCase):

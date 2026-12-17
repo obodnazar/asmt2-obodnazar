@@ -23,8 +23,10 @@ def reverse_round(values: list[int]) -> list[int]:
     return list(reversed(values))
 
 
-def memory(tokens: list[int]) -> list[int]:
-    cells = [0] * 100
+def memory(tokens: list[int], cells: list[int] | None = None) -> list[int]:
+    """Reads of one token stream. Pass `cells` to carry the 100 cells across rounds."""
+    if cells is None:
+        cells = [0] * 100
     out = []
     i = 0
     while i < len(tokens):
@@ -197,8 +199,12 @@ def check_case(task: str, case: dict) -> bool:
     if task == "reverse-a-list":
         return all(r["out"] == reverse_round(r["in"][1:]) and r["in"][0] == len(r["in"]) - 1 for r in case["rounds"])
     if task == "memory":
-        tokens = [t for r in case["rounds"] for t in r["in"]]
-        return [v for r in case["rounds"] for v in r["out"]] == memory(tokens)
+        # One 100-cell state per case; each round's reads must be that round's output.
+        cells = [0] * 100
+        for r in case["rounds"]:
+            if r["out"] != memory(r["in"], cells):
+                return False
+        return True
     if task == "matmul":
         r = case["rounds"][0]["in"]
         n, m, k = r[:3]

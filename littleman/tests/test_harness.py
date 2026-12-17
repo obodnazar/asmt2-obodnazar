@@ -201,5 +201,25 @@ class TestCli(unittest.TestCase):
         self.assertIn('"9223372036854775807"', html)
 
 
+class TestMemoryReferenceCheck(unittest.TestCase):
+    """Review finding 11: each round's reads are compared with that round's output."""
+
+    def test_output_in_the_wrong_round_is_rejected(self):
+        # Both rounds read an untouched cell, so each round must output [0].
+        misplaced = case(([0, 10], []), ([0, 20], [0, 0]))
+        self.assertFalse(check_case("memory", misplaced))
+        self.assertTrue(check_case("memory", case(([0, 10], [0]), ([0, 20], [0]))))
+
+    def test_cells_carry_across_rounds(self):
+        self.assertTrue(check_case("memory", case(([1, 5, 42], []), ([0, 5], [42]))))
+        self.assertFalse(check_case("memory", case(([1, 5, 42], []), ([0, 5], [0]))))
+
+    def test_public_memory_cases_still_check(self):
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "littleman-public-cases.json")
+        cases = harness.load_cases(path, "memory")
+        self.assertTrue(cases)
+        self.assertTrue(all(check_case("memory", c) for c in cases))
+
+
 if __name__ == "__main__":
     unittest.main()

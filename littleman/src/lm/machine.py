@@ -9,11 +9,10 @@ from __future__ import annotations
 from collections import deque
 from dataclasses import dataclass
 
-from .parser import AWAY_FROM_SIDE, DIR_NAMES, DR, DC, Board
+from .parser import AWAY_FROM_SIDE, DIR_NAMES, DR, DC, MAX_MEN, Board
 
 MASK = (1 << 64) - 1
 SIGN = 1 << 63
-MAX_MEN = 65536
 
 RUNNING, BLOCKED, HALTED = "running", "blocked", "halted"
 

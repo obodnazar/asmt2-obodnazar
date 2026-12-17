@@ -1,0 +1,94 @@
+$ bash -c 'st=0; for f in cases/generated/memory-*.json cases/verifier/memory-*.json ../reviews/codex-2026-12-17/cases/memory.json; do echo "## $f"; uv run lm cases boards/memory.man --task memory --cases "$f" || st=1; done; exit $st'
+# board littleman/boards/memory.man sha256 97e09cbbf3199a45536aaa9ebaa77dc318add1dc82853b71459f4d38b7050832
+# exit 0
+
+## cases/generated/memory-max.json
+PASS  memory / max ops: 500 reads, 1000 tokens  (1 round(s), 464694 ticks)
+PASS  memory / max ops: 500 reads of address 99  (1 round(s), 464750 ticks)
+PASS  memory / 1000 tokens: 34 writes then reads to fill  (1 round(s), 448414 ticks)
+3/3 passed · largest tick count 464750 (9.29% of cap 5000000)
+## cases/generated/memory-multiround.json
+PASS  memory / persist across rounds  (4 round(s), 9102 ticks)
+PASS  memory / identical rounds  (3 round(s), 8654 ticks)
+PASS  memory / write-only first round  (2 round(s), 4670 ticks)
+3/3 passed · largest tick count 9102 (0.18% of cap 5000000)
+## cases/generated/memory-s303.json
+PASS  memory / edge read never written  (1 round(s), 1222 ticks)
+PASS  memory / edge addresses 0 and 99  (1 round(s), 5534 ticks)
+PASS  memory / edge overwrite then read  (1 round(s), 4070 ticks)
+PASS  memory / edge negative values  (1 round(s), 5566 ticks)
+PASS  memory / edge read after neighbour write  (1 round(s), 6318 ticks)
+PASS  memory / edge writes only (empty output)  (1 round(s), 0 ticks)
+PASS  memory / edge write zero over value  (1 round(s), 2798 ticks)
+PASS  memory / edge longest stream 1000 tokens  (1 round(s), 340550 ticks)
+PASS  memory / random #8 (534 tokens)  (1 round(s), 199558 ticks)
+PASS  memory / random #9 (826 tokens)  (1 round(s), 304830 ticks)
+PASS  memory / random #10 (572 tokens)  (1 round(s), 212942 ticks)
+PASS  memory / random #11 (71 tokens)  (1 round(s), 26678 ticks)
+PASS  memory / random #12 (476 tokens)  (1 round(s), 175878 ticks)
+PASS  memory / random #13 (204 tokens)  (1 round(s), 73414 ticks)
+PASS  memory / random #14 (386 tokens)  (1 round(s), 142326 ticks)
+PASS  memory / random #15 (767 tokens)  (1 round(s), 281174 ticks)
+PASS  memory / random #16 (622 tokens)  (1 round(s), 231214 ticks)
+PASS  memory / random #17 (632 tokens)  (1 round(s), 240934 ticks)
+PASS  memory / random #18 (113 tokens)  (1 round(s), 40846 ticks)
+PASS  memory / random #19 (880 tokens)  (1 round(s), 325494 ticks)
+PASS  memory / random #20 (223 tokens)  (1 round(s), 82654 ticks)
+PASS  memory / random #21 (416 tokens)  (1 round(s), 157030 ticks)
+PASS  memory / random #22 (519 tokens)  (1 round(s), 194094 ticks)
+PASS  memory / random #23 (385 tokens)  (1 round(s), 141230 ticks)
+PASS  memory / random #24 (406 tokens)  (1 round(s), 153478 ticks)
+PASS  memory / random #25 (616 tokens)  (1 round(s), 228486 ticks)
+PASS  memory / random #26 (270 tokens)  (1 round(s), 101350 ticks)
+PASS  memory / random #27 (670 tokens)  (1 round(s), 245470 ticks)
+PASS  memory / random #28 (421 tokens)  (1 round(s), 154414 ticks)
+PASS  memory / random #29 (299 tokens)  (1 round(s), 111958 ticks)
+PASS  memory / random #30 (611 tokens)  (1 round(s), 228022 ticks)
+PASS  memory / random #31 (752 tokens)  (1 round(s), 280838 ticks)
+PASS  memory / random #32 (615 tokens)  (1 round(s), 230182 ticks)
+PASS  memory / random #33 (765 tokens)  (1 round(s), 283070 ticks)
+PASS  memory / random #34 (777 tokens)  (1 round(s), 283982 ticks)
+PASS  memory / random #35 (886 tokens)  (1 round(s), 327014 ticks)
+PASS  memory / random #36 (229 tokens)  (1 round(s), 89590 ticks)
+PASS  memory / random #37 (18 tokens)  (1 round(s), 6966 ticks)
+PASS  memory / random #38 (425 tokens)  (1 round(s), 156966 ticks)
+PASS  memory / random #39 (282 tokens)  (1 round(s), 104478 ticks)
+40/40 passed · largest tick count 340550 (6.81% of cap 5000000)
+## cases/verifier/memory-1.json
+PASS  memory / V1 max ops: 500 reads of untouched cells, 1000 tokens  (1 round(s), 464462 ticks)
+1/1 passed · largest tick count 464462 (9.29% of cap 5000000)
+## cases/verifier/memory-10.json
+PASS  memory / V10 random mixed stream near 1000 tokens  (1 round(s), 370230 ticks)
+1/1 passed · largest tick count 370230 (7.40% of cap 5000000)
+## cases/verifier/memory-2.json
+PASS  memory / V2 max tokens: 100 writes then 350 random reads  (1 round(s), 417590 ticks)
+1/1 passed · largest tick count 417590 (8.35% of cap 5000000)
+## cases/verifier/memory-3.json
+PASS  memory / V3 smallest: single read of cell 0  (1 round(s), 886 ticks)
+1/1 passed · largest tick count 886 (0.02% of cap 5000000)
+## cases/verifier/memory-4.json
+PASS  memory / V4 extremes: +-1e6 at 0,1,98,99; values 1,99,100  (1 round(s), 20766 ticks)
+1/1 passed · largest tick count 20766 (0.42% of cap 5000000)
+## cases/verifier/memory-5.json
+PASS  memory / V5 alignment: distinct value per address, full reverse readback, partial overwrite  (1 round(s), 325190 ticks)
+1/1 passed · largest tick count 325190 (6.50% of cap 5000000)
+## cases/verifier/memory-6.json
+PASS  memory / V6 multi-round: mixed / reads only / writes only / mixed  (4 round(s), 14886 ticks)
+1/1 passed · largest tick count 14886 (0.30% of cap 5000000)
+## cases/verifier/memory-7.json
+PASS  memory / V7 twelve one-op rounds then a read sweep  (13 round(s), 19246 ticks)
+1/1 passed · largest tick count 19246 (0.38% of cap 5000000)
+## cases/verifier/memory-8.json
+PASS  memory / V8 overwrite stress on 99, zero over nonzero, trailing write  (1 round(s), 77910 ticks)
+1/1 passed · largest tick count 77910 (1.56% of cap 5000000)
+## cases/verifier/memory-9.json
+PASS  memory / V9 round of 100 writes with no output, then round of reads  (2 round(s), 98190 ticks)
+1/1 passed · largest tick count 98190 (1.96% of cap 5000000)
+## ../reviews/codex-2026-12-17/cases/memory.json
+PASS  memory / all cells across withheld rounds  (3 round(s), 325550 ticks)
+PASS  memory / 1000 tokens writes overwrites readback  (1 round(s), 325550 ticks)
+PASS  memory / last read address 99  (1 round(s), 464750 ticks)
+PASS  memory / fresh minimum  (1 round(s), 1678 ticks)
+PASS  memory / write only  (1 round(s), 0 ticks)
+5/5 passed · largest tick count 464750 (9.29% of cap 5000000)
+

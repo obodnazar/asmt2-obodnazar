@@ -52,7 +52,8 @@ PROBES["pipe-burst"] = (
         "|@1s2s3s4sH|>->|@.........rsrsrsrsH|>>|O|",
         "+----------+   +-------------------+  +-+",
     ]) + "\n",
-    "OPEN 1 (does a full run of cells advance together?) and blocking on a full pipe: output ticks",
+    "blocking on a full pipe and draining it: output ticks (the receiver's gaps let values catch up, "
+    "so this does not settle OPEN 1)",
 )
 
 # 4. literals walked east, west and south; inner digits and opening ticks must be no-ops
@@ -134,6 +135,15 @@ PROBES["spawn-order"] = (
         "+--+",
     ]) + "\n",
     "OPEN 2: both execute Z at tick 2; reading order reports the top-right room's man (row 2, col 9)",
+)
+
+# 11. OPEN 1, shift order (from the Codex review of 17 Dec 2026): two sends on consecutive ticks
+# into a 3-cell output pipe. If the whole run advances together, the second value follows one
+# tick behind the first (outputs at 5 and 6); if a value moves only into a cell that was free at
+# the start of the tick, it falls two ticks behind (5 and 7).
+PROBES["consecutive-send"] = (
+    row_room("@1ssH", ">->"),
+    "OPEN 1: second output at tick 6 if a full run advances together, at tick 7 if only into cells free at the start of the tick",
 )
 
 

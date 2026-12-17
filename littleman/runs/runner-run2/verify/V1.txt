@@ -1,0 +1,10 @@
+$ uv run lm run conformance/consecutive-send.man --input ''
+# board littleman/conformance/consecutive-send.man sha256 69900652a203bfa8e6ed142e72b2c14db9546d1a18ae35022cb7069a14b06c46
+# exit 0
+
+output: 1 1
+output ticks: 5 6
+stop reason: halted
+ticks: 6
+detail: halted at tick 6
+

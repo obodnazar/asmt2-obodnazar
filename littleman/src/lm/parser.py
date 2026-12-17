@@ -17,6 +17,8 @@ ARROW_DIR = {">": 0, "v": 1, "<": 2, "^": 3}
 AWAY_FROM_SIDE = {"W": 0, "N": 1, "E": 2, "S": 3}
 
 INT64_MAX = (1 << 63) - 1
+INT64_MAX_DIGITS = len(str(INT64_MAX))  # 19
+MAX_MEN = 65536  # live men allowed at once (language.md §6)
 
 
 class LoadError(Exception):
@@ -130,28 +132,44 @@ def _trace_room(grid, r, c, hchars, vchars):
 
 def _find_rooms(grid):
     rooms = []
-    claimed = set()
+    claimed = {}  # (r, c) -> room id, walls included
     height = len(grid)
     width = len(grid[0]) if grid else 0
     for r in range(height):
         row = grid[r]
         for c in range(width):
-            if row[c] != "+" or (r, c) in claimed:
+            if row[c] != "+":
                 continue
+            owner = claimed.get((r, c))
+            if owner is not None and (rooms[owner].top, rooms[owner].left) == (r, c):
+                continue  # the top-left corner of a room already found
             kind = "normal"
             found = _trace_room(grid, r, c, "-", "|")
             if found is None:
                 found = _trace_room(grid, r, c, "-=", "|:")
                 if found is None:
-                    continue
+                    continue  # a `+` instruction, or a corner of a room already found
                 kind = "display"
             r2, c2 = found
+            # Rooms do not overlap or nest (language.md §1). A rectangle drawn inside a room or
+            # sharing cells with one is a load error at its top-left corner.
+            for rr in range(r, r2 + 1):
+                for cc in range(c, c2 + 1):
+                    other = claimed.get((rr, cc))
+                    if other is not None:
+                        if rooms[other].is_interior(r, c) and rooms[other].is_interior(r2, c2):
+                            raise LoadError("nested-room", r, c, f"inside the room at {_pos(rooms[other])}")
+                        raise LoadError("overlapping-rooms", r, c, f"overlaps the room at {_pos(rooms[other])}")
             room = Room(len(rooms), r, c, r2, c2, kind)
             rooms.append(room)
             for rr in range(r, r2 + 1):
                 for cc in range(c, c2 + 1):
-                    claimed.add((rr, cc))
+                    claimed[(rr, cc)] = room.id
     return rooms
+
+
+def _pos(room) -> str:
+    return f"{room.top + 1},{room.left + 1}"
 
 
 def parse_board(text: str) -> Board:
@@ -203,14 +221,19 @@ def parse_board(text: str) -> Board:
     spawn_rooms = set()
     for r in range(height):
         for c in range(width):
-            if grid[r][c] == "@" and (r, c) in room_of_cell:
-                rid = room_of_cell[(r, c)]
-                if rooms[rid].kind != "normal":
-                    continue
-                if rid in spawn_rooms:
-                    raise LoadError("second-spawn-in-room", r, c)
-                spawn_rooms.add(rid)
-                spawns.append((r, c, rid))
+            if grid[r][c] != "@":
+                continue
+            if (r, c) not in room_of_cell:
+                raise LoadError("spawn-outside-room", r, c, "every man must start inside a room")
+            rid = room_of_cell[(r, c)]
+            if rooms[rid].kind != "normal":
+                continue
+            if rid in spawn_rooms:
+                raise LoadError("second-spawn-in-room", r, c)
+            spawn_rooms.add(rid)
+            spawns.append((r, c, rid))
+            if len(spawns) > MAX_MEN:
+                raise LoadError("too-many-men", r, c, f"more than {MAX_MEN} men at the start")
 
     pipes = _find_pipes(grid, rooms, room_of_cell, wall_of_cell)
     for pipe in pipes:
@@ -264,7 +287,7 @@ def parse_board(text: str) -> Board:
 # ---------------------------------------------------------------- pipes
 
 
-def _trace_pipe(grid, start, src_room, src_side, wall_of_cell):
+def _trace_pipe(grid, start, src_room, src_side, wall_of_cell, rooms):
     """Follow a pipe from its first arrowhead. Returns (cells, dst_room, dst_side)."""
     height, width = len(grid), len(grid[0])
     r, c = start
@@ -283,7 +306,11 @@ def _trace_pipe(grid, start, src_room, src_side, wall_of_cell):
             if g not in ARROW_DIR:
                 raise LoadError("pipe-body-into-wall", r, c)
             if side == "corner":
-                raise LoadError("pipe-into-corner", r, c)
+                # An ordinary room may take a pipe at a corner; a display may not. The pipe
+                # enters through the side it is heading into (heading east = the west side).
+                if rooms[rid].kind == "display":
+                    raise LoadError("pipe-into-display-corner", r, c)
+                side = DIR_NAMES[(d + 2) % 4]
             if rid == src_room:
                 raise LoadError("pipe-into-own-room", r, c)
             if len(cells) < 2:
@@ -321,14 +348,24 @@ def _find_pipes(grid, rooms, room_of_cell, wall_of_cell):
             d = ARROW_DIR[g]
             br, bc = r - DR[d], c - DC[d]
             wall = wall_of_cell.get((br, bc))
-            if wall is None or wall[1] == "corner":
+            if wall is None:
                 continue
-            candidates.append(((r, c), wall[0], wall[1]))
+            rid, side = wall
+            if side == "corner":
+                if rooms[rid].kind == "display":
+                    # an error only if this arrowhead is not an inner cell of another pipe
+                    candidates.append(((r, c), rid, side, LoadError("pipe-from-display-corner", r, c)))
+                    continue
+                side = DIR_NAMES[d]  # leaving a corner heading east = from the east side
+            candidates.append(((r, c), rid, side, None))
 
     traced = []
-    for start, rid, side in candidates:
+    for start, rid, side, early in candidates:
+        if early is not None:
+            traced.append((start, rid, side, None, early))
+            continue
         try:
-            traced.append((start, rid, side, _trace_pipe(grid, start, rid, side, wall_of_cell), None))
+            traced.append((start, rid, side, _trace_pipe(grid, start, rid, side, wall_of_cell, rooms), None))
         except LoadError as err:
             traced.append((start, rid, side, None, err))
 
@@ -369,7 +406,13 @@ def _literal_values(chars, where):
         digits += ch
     if not digits:
         return None, None
-    fwd, rev = int(digits), int(digits[::-1])
+    # Convert only the significant digits of each direction: int() refuses strings of more
+    # than 4300 digits, and leading zeros (or an all-zero literal) are valid.
+    fwd_digits = digits.lstrip("0") or "0"
+    rev_digits = digits[::-1].lstrip("0") or "0"
+    if len(fwd_digits) > INT64_MAX_DIGITS or len(rev_digits) > INT64_MAX_DIGITS:
+        raise LoadError("literal-too-large", *where)
+    fwd, rev = int(fwd_digits), int(rev_digits)
     if fwd > INT64_MAX or rev > INT64_MAX:
         raise LoadError("literal-too-large", *where)
     return fwd, rev

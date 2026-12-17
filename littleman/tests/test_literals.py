@@ -83,6 +83,17 @@ class TestLiteralLoadErrors(unittest.TestCase):
         # fine east, too large when read west
         self.assertLoadError(one_row("@`1000000000000000099`H"), "literal-too-large")
 
+    def test_more_than_4300_zeros_load_as_zero(self):
+        # Review finding 10: int() refuses strings over 4300 digits; zeros are not significant.
+        m = run(one_row("@5`" + "0" * 4301 + "`H"), max_ticks=5000)
+        self.assertEqual((man(m).A, man(m).status), (0, "halted"))
+
+    def test_more_than_4300_digits_too_large_without_crashing(self):
+        err = self.assertLoadError(one_row("@`1" + "0" * 4300 + "`H"), "literal-too-large")
+        self.assertEqual(err.reason, "load-error:literal-too-large@2,3")
+        # fits read east (leading zeros), too large read west
+        self.assertLoadError(one_row("@`" + "0" * 4300 + "7`H"), "literal-too-large")
+
     def test_non_digit_inside(self):
         self.assertLoadError(one_row("@`1M2`H"), "bad-literal-content")
 
