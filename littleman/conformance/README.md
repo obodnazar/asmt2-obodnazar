@@ -8,8 +8,10 @@ boards and prints the local column). Positions are 1-based `row,col` of the boar
 **Status: the 10 probes stepped on 15 Dec (and `at4h`) match the contest editor** on the facts
 read off there: output values, the tick of every output, the end tick and how the run ended (not
 every internal register on every tick). The 11th probe, `consecutive-send`, was added on 17 Dec
-after the independent Codex review ([REVIEW.md](../../reviews/codex-2026-12-17/REVIEW.md), finding 2) and has
-only a local result so far; see [Pipe shift order](#pipe-shift-order-open-1). The local side is run-log verification
+after the independent Codex review ([REVIEW.md](../../reviews/codex-2026-12-17/REVIEW.md), finding 2)
+and stepped the same day in the same editor, by the agent with the human's approval (runner-run2
+E143), recorded as observation **runner-run2 E168**. It matches too; see
+[Pipe shift order](#pipe-shift-order-open-1). For the first 10 probes, the local side is run-log verification
 run **V4** (`runs/runner/verify/V4.txt`). The editor side was stepped on 15 Dec 2026 by the agent
 in the in-app browser, with the human's approval (run-log event E155), in the official editor at
 https://icfpcontest2026.com/problems/triangle/editor, and recorded as observations **E213** and
@@ -33,16 +35,16 @@ cell coordinates are `(100 + col, 100 + row)`, 0-based. The brief's floor is cov
 | `split` | split order: the right-hand (south) copy should send first -> outputs 2 then 1 | out [2 1] at ticks [5 6]; ended tick 6 | out [2 1] at ticks [5 6]; end: halted at tick 6 | ✅ | editor: E222 · local: V4 |
 | `collision` | OPEN 3: both copies land on the same cell at tick 4; expected both stop, run ends, no error | no output; ended tick 4, no error | out [] at ticks []; end: halted at tick 4 | ✅ | editor: E222 · local: V4 |
 | `spawn-order` | OPEN 2: both execute Z at tick 2; reading order reports the top-right room's man (row 2, col 9) | error at tick 2: "stepped on 'Z', which is not an instruction" at editor cell (108,101) = row 2, col 9 | out [] at ticks []; end: runtime-error:bad-op@2,9 at tick 2 (runtime-error:bad-op@2,9 at tick 2: man #0 at 2,9 on glyph 'Z') | ✅ | editor: E222 · local: V4 |
-| `consecutive-send` | OPEN 1: second output at tick 6 if a full run advances together, at tick 7 if only into cells free at the start of the tick | **not stepped yet** | out [1 1] at ticks [5 6]; end: halted at tick 6 | ⏳ | local: runs/runner-run2 V1 |
+| `consecutive-send` | OPEN 1: second output at tick 6 if a full run advances together, at tick 7 if only into cells free at the start of the tick | out [1 1] at ticks [5 6]; ended tick 6 (no output at tick 4, `1` at tick 5, `1 1` at tick 6) | out [1 1] at ticks [5 6]; end: halted at tick 6 | ✅ | editor: runner-run2 E168 · local: runner-run2 V1 |
 
 Also in this folder: `at4h.man` (the brief's first board: A=4, no output, halts at tick 3) and
 `echo.man` (input → output loop used for the visualizer check of pipes and rounds).
 
-## How each OPEN item of language.md is settled (items 2–6 confirmed by the editor, item 1 not yet)
+## How each OPEN item of language.md is settled (confirmed by the editor)
 
 | OPEN item | Local behaviour | Probe |
 |---|---|---|
-| 1. Shift order of a full run | Each pipe is shifted from the destination end backward, so a full run advances together. **Not confirmed by the editor** (see below) | `consecutive-send` (editor pending) |
+| 1. Shift order of a full run | Each pipe is shifted from the destination end backward, so a full run advances together | `consecutive-send` (not `pipe-burst`, see below) |
 | 2. Spawn order | Reading order (top to bottom, then left to right) | `spawn-order` |
 | 3. What "touch" means | Two men on one cell after movement, or two men swapping cells, both stop; a halted man still counts as an occupant | `collision` |
 | 4. Literal inner digits / opening tick | No-ops when walked along the literal's axis; an inner digit walked across is a plain one-digit load | `literal-walks` |
@@ -65,11 +67,13 @@ boards' tick counts are unchanged by its own interpreter fixes, not the shift ru
 
 `consecutive-send` separates the two rules: two sends on consecutive ticks into a 3-cell output
 pipe. Locally (whole run advances) the outputs come at ticks 5 and 6; under the start-of-tick rule
-they would come at 5 and 7. Until it is stepped in the contest editor, OPEN 1 stays open. If the
-editor shows tick 7, the machine's shift rule changes only after a human decides it.
+they would come at 5 and 7. The contest editor shows 5 and 6 and ends at tick 6 (runner-run2 E168),
+so the editor follows the local rule on the one case where the two rules differ.
 
 ## Resolved
 
+- **OPEN 1, shift order:** a full run of pipe cells advances together in one tick
+  (`consecutive-send`, runner-run2 E168). `pipe-burst` (E222) confirms blocking and draining only.
 - **OPEN 2, spawn order:** reading order; the top-right room's man is created before the lower-left one (`spawn-order`, E222).
 - **OPEN 3, touch:** two men landing on the same cell both stop, with no error, and the run ends when nobody is left (`collision`, E222). The swap case and touching a halted man are not probed.
 - **OPEN 4, literals:** inner digits and the opening backtick are no-ops along the literal's axis; a walk west reads the digits reversed, spaces are ignored, and vertical literals read top to bottom when walked south (`literal-walks`, E222).

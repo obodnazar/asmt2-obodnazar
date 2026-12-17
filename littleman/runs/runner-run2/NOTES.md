@@ -47,3 +47,9 @@ Order: 11, 10, 6, 3 (cheapest first), then 2, then the full re-run against the b
   edit, so it is re-run from `git archive HEAD` (cd4179a) in the scratchpad.
 - Still open: the editor step of `consecutive-send` needs the human's OK. The root `README.md:177`
   (outside `littleman/`) still says the editor confirmed the shift rule via `pipe-burst`.
+
+## Result
+
+- Human approved the editor step (E143). Official editor: `consecutive-send` out [1 1] at ticks
+  [5 6], ends tick 6 (E168), identical to local V1. OPEN 1 is settled by this probe, not by
+  `pipe-burst`. The shift rule in `machine.py` is unchanged. Accepted as D3.
