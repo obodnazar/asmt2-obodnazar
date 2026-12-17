@@ -8,7 +8,7 @@
       "name": "littleman-loop",
       "source": "./plugins/littleman-loop",
       "description": "Observable build-check-decide workflow for the Littleman runner and boards.",
-      "version": "0.1.4"
+      "version": "0.1.5"
     }
   ]
 }

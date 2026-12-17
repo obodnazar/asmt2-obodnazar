@@ -27,6 +27,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import shlex
 import os
 import re
 import subprocess
@@ -320,9 +321,15 @@ def write_trace(project: Path, task: str) -> Path:
         out.append(f"### {d['decision_id']} · {d.get('choice')}  (`{d['id']}`)")
         out.append(f"- Because: {d.get('because')}")
         for ref in d.get("evidence", []):
-            target = by_id.get(ref) or next(
-                (e for e in events if ref in (e.get("verify_id"), e.get("decision_id"))), None)
-            out.append(f"- Evidence `{ref}`: {describe(target) if target else 'not found in this log'}")
+            targets = [by_id[ref]] if ref in by_id else [
+                e for e in events if ref in (e.get("verify_id"), e.get("decision_id"))]
+            if not targets:
+                out.append(f"- Evidence `{ref}`: not found in this log")
+            elif len(targets) == 1:
+                out.append(f"- Evidence `{ref}`: {describe(targets[0])}")
+            else:
+                out.append(f"- Evidence `{ref}`: **ambiguous, {len(targets)} records share this id**; "
+                           + "; ".join(f"`{t['id']}` {describe(t)}" for t in targets))
         if d.get("alternatives"):
             out.append(f"- Alternatives considered: {d['alternatives']}")
         out.append("")
@@ -475,12 +482,19 @@ def cmd_start(args) -> None:
     brief = Path(args.brief)
     if not brief.is_file():
         sys.exit(f"runlog: brief {brief} not found")
+    base = slug
+    number = 1
+    while any(e["kind"] == "task_start" for e in read_events(project, slug)):
+        number += 1
+        slug = f"{base}-run{number}"
     (runs_dir(project) / "CURRENT").write_text(slug + "\n", encoding="utf-8")
     imported = import_session_prelude(project, slug)
     event = append_event(project, slug, "task_start", brief=relative(project, brief),
                          brief_sha=sha256_file(brief), goal=args.goal,
                          plugin=plugin_revision(), repo=repo_revision(project))
     note = f", {imported} earlier events of this session copied in" if imported else ""
+    if slug != base:
+        print(f"runlog: {base} already has a recorded run; this one is logged separately in runs/{slug}/")
     print(f"runlog: task {slug} started ({event['id']}{note}); live status in runs/{slug}/STATUS.md")
 
 
@@ -495,6 +509,7 @@ def import_session_prelude(project: Path, task: str) -> int:
         return 0
     starts = [i for i, e in enumerate(events) if e["kind"] == "session_start"]
     begin = starts[-1] if starts else 0
+    session = events[begin].get("session") if starts else None
     mark = runs_dir(project) / UNASSIGNED / ".imported_upto"
     if mark.exists():
         done = mark.read_text(encoding="utf-8").strip()
@@ -503,6 +518,8 @@ def import_session_prelude(project: Path, task: str) -> int:
             begin = max(begin, ids.index(done) + 1)
     copied = 0
     for event in events[begin:]:
+        if session and event.get("session") not in (session, None):
+            continue
         fields = {k: v for k, v in event.items() if k not in ("id", "ts", "task", "kind")}
         append_event(project, task, event["kind"], orig=f"{UNASSIGNED}/{event['id']}",
                      orig_ts=event["ts"], **fields)
@@ -557,13 +574,13 @@ def cmd_verify(args) -> int:
         copy.write_bytes(board.read_bytes())
     proc = subprocess.run(command, capture_output=True, text=True)
     output = output_dir / f"V{number}.txt"
-    shown = " ".join(command)
+    shown = shlex.join(command)
     output.write_text(
         f"$ {shown}\n# board {relative(project, board)} sha256 {board_sha}\n# exit {proc.returncode}\n\n"
         f"{proc.stdout}\n{proc.stderr}", encoding="utf-8")
     append_event(project, task, "verify", verify_id=f"V{number}", label=args.label,
                  board=relative(project, board), board_sha=board_sha,
-                 board_copy=relative(project, copy), command=shown, exit_code=proc.returncode,
+                 board_copy=relative(project, copy), command=shown, argv=command, exit_code=proc.returncode,
                  output=relative(project, output), result_tail=tail(proc.stdout, 800),
                  repo=repo_revision(project))
     sys.stdout.write(proc.stdout)

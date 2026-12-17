@@ -161,6 +161,38 @@ class RunlogTest(unittest.TestCase):
         ids = sorted(f.name for f in (self.project / "runs/matmul/verify").iterdir())
         self.assertEqual(ids, ["V1.txt", "V2.txt"])
 
+    def test_second_start_of_a_task_gets_its_own_run_folder(self):
+        self.run_cli("start", "memory", "--brief", "brief.md")
+        self.run_cli("finish", "--verdict", "accepted", "--summary", "first run")
+        self.run_cli("start", "memory", "--brief", "brief.md")
+        self.run_cli("finish", "--verdict", "abandoned", "--summary", "replay")
+        first = (self.project / "runs/memory/TRACE.md").read_text()
+        second = (self.project / "runs/memory-run2/TRACE.md").read_text()
+        self.assertIn("**Verdict: accepted** — first run", first)
+        self.assertIn("**Verdict: abandoned** — replay", second)
+
+    def test_prelude_only_copies_the_launching_session(self):
+        self.hook({"hook_event_name": "SessionStart", "source": "startup", "session_id": "old"})
+        self.hook({"hook_event_name": "UserPromptSubmit", "prompt": "old work", "session_id": "old"})
+        self.hook({"hook_event_name": "SessionStart", "source": "startup", "session_id": "new"})
+        self.hook({"hook_event_name": "UserPromptSubmit", "prompt": "old again", "session_id": "old"})
+        self.hook({"hook_event_name": "UserPromptSubmit", "prompt": "new launch", "session_id": "new"})
+        self.run_cli("start", "memory", "--brief", "brief.md")
+        log = (self.project / "runs/memory/events.jsonl").read_text()
+        self.assertIn("new launch", log)
+        self.assertNotIn("old again", log)
+
+    def test_verify_command_keeps_argument_boundaries(self):
+        import sys
+        self.run_cli("start", "matmul", "--brief", "brief.md")
+        board = self.project / "b.man"
+        board.write_text("@\n")
+        self.run_cli("verify", "--board", str(board), "--label", "q", "--",
+                     sys.executable, "-c", "print('2x2 warm up')")
+        event = [json.loads(l) for l in (self.project / "runs/matmul/events.jsonl").read_text().splitlines()][-1]
+        self.assertEqual(event["argv"][-1], "print('2x2 warm up')")
+        self.assertIn("'print('\"'\"'2x2 warm up'\"'\"')'", event["command"])
+
     def test_status_shows_waiting(self):
         self.run_cli("start", "memory", "--brief", "brief.md")
         self.hook({"hook_event_name": "PreToolUse", "tool_name": "Bash",

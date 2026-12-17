@@ -10,13 +10,13 @@ Individual assignment repository of Nazar Obod (`obodnazar`). It holds:
 | [`plugins/littleman-loop/`](plugins/littleman-loop/) | The workflow plugin: skills, verifier subagent, run-log hooks |
 | `littleman/` | The target project: runner, visualizer, boards and agent runs, produced through the plugin |
 | [`littleman/src/lm/`](littleman/src/lm/) | Runner and visualizer source ([`viewer.py`](littleman/src/lm/viewer.py)) |
-| Boards | [`triangle.man`](littleman/boards/triangle.man) · [`reverse-a-list.man`](littleman/boards/reverse-a-list.man) · [`memory.man`](littleman/boards/memory.man) · [`matmul.man`](littleman/boards/matmul.man), each written by its generator in [`littleman/boards/gen/`](littleman/boards/gen/) |
+| Boards | [`triangle.man`](littleman/boards/triangle.man) · [`reverse-a-list.man`](littleman/boards/reverse-a-list.man) · [`memory.man`](littleman/boards/memory.man) · [`matmul.man`](littleman/boards/matmul.man), the three graded boards each written by its generator in [`littleman/boards/gen/`](littleman/boards/gen/) |
 | [`littleman/runs/`](littleman/runs/) | Saved agent runs: [runner](littleman/runs/runner/TRACE.md) · [triangle](littleman/runs/triangle/TRACE.md) · [reverse-a-list](littleman/runs/reverse-a-list/TRACE.md) · [memory](littleman/runs/memory/TRACE.md) · [matmul](littleman/runs/matmul/TRACE.md) |
 | [`littleman/reports/public-report.md`](littleman/reports/public-report.md) | Full public test report: 28/28 cases pass |
 
 ## Install and invoke the plugin
 
-**Plugin:** `littleman-loop`, version `0.1.4`. The exact revision used in each agent run is recorded at the top of that run's `TRACE.md`. That record holds the version, a content digest of the plugin files, and the repository commit.
+**Plugin:** [`littleman-loop`](plugins/littleman-loop/), version `0.1.5` ([plugin.json](plugins/littleman-loop/.claude-plugin/plugin.json)). The exact revision used in each agent run is recorded at the top of that run's `TRACE.md`. That record holds the version, a content digest of the plugin files, and the repository commit.
 
 You need Claude Code 2.1.x and Python 3.9+ on `PATH`; the hooks call `python3`.
 
@@ -38,7 +38,7 @@ claude plugin marketplace add ../ --scope local
 claude plugin install littleman-loop@asmt2-obodnazar --scope local
 ```
 
-`--scope local` keeps the install inside this checkout: it is written to `littleman/.claude/settings.local.json`. Write the repository root as `../`, because Claude Code rejects a bare `..` with "Invalid marketplace source format". The same works from inside Claude Code: `/plugin marketplace add ../`, then `/plugin install littleman-loop@asmt2-obodnazar`.
+`--scope local` keeps the install inside this checkout: Claude Code writes it to `.claude/settings.local.json` at the repository root (the git root), not inside `littleman/`. Write the repository root as `../`, because Claude Code rejects a bare `..` with "Invalid marketplace source format". The same works from inside Claude Code: `/plugin marketplace add ../`, then `/plugin install littleman-loop@asmt2-obodnazar`.
 
 Start Claude Code in `littleman/` and invoke the workflow with one task:
 
@@ -62,11 +62,13 @@ Start Claude Code in `littleman/` and invoke the workflow with one task:
 | [`board-verifier`](plugins/littleman-loop/agents/board-verifier.md) | Independent subagent that writes its own cases and tries to break a board. |
 | [`hooks`](plugins/littleman-loop/hooks/hooks.json) + [`runlog.py`](plugins/littleman-loop/scripts/runlog.py) | Write every human message, command and its result, edit, subagent and wait to `littleman/runs/<task>/events.jsonl`, with a live `STATUS.md`. |
 
-Run-log tests:
+Run-log tests, from the repository root (from `littleman/`, use `../plugins/littleman-loop/tests`):
 
 ```bash
 python3 -m unittest discover -s plugins/littleman-loop/tests
 ```
+
+Invoking the workflow again for a task that already has a run, for example from a fresh clone, logs the new run in `littleman/runs/<task>-run2/` and leaves the accepted run untouched.
 
 ## Run and visualize a board
 
@@ -83,6 +85,8 @@ Run a board on new input. It prints the outputs, the tick of each output, the st
 ```bash
 uv run lm run boards/reverse-a-list.man --input "3 8 -2 4"
 ```
+
+This prints `4 -2 8` at ticks 82, 158 and 224 and then exits with status 4. The board stays alive waiting for the next list, so the run ends when every man is blocked; the stop reason reads `tick-cap` with the detail `stalled`. This is expected for a streaming board. A case passes at its first complete correct output, so `lm case` exits 0 on the same board. To check fresh input against an expected output, put it in a case file and use `lm case`, as shown next.
 
 Run one test case with all its rounds:
 
@@ -152,6 +156,16 @@ _Filled in after each run. For every task this section links `littleman/runs/<ta
 - **Decision it made next:** accept the runner (`D3`), citing the tests (`V5`), the batch run on the public file (`V2`), the `@4H` view (`V3`) and the unchanged probe results (`V6`).
 - **Human interventions:** the reply "You step them", which let the agent use the browser for the editor comparison, and approval to edit this README. The first is listed under "Human interventions" in the trace (`E152`, `E155`). The README approval came after the run finished, so it is logged in `littleman/runs/_unassigned/events.jsonl` (`E22`). There were no manual edits. `E213` and `E222` appear in the trace as "HUMAN observation", but the agent stepped the editor itself; plugin 0.1.2 records that case as an agent observation (`runlog.py observe`) for later tasks.
 
+### Replaying a saved verification command
+
+Plugin versions up to 0.1.4 saved each verification command with its arguments joined by spaces, so quotes were lost. Arguments after `--input`, `--case` and `bash -c` are the ones that were quoted. Version 0.1.5 saves the exact argument list (`argv`) and a correctly quoted command. For example, Reverse `V5`, the three-list run cited below, replays from `littleman/` as:
+
+```bash
+PYTHONPATH=src python3 -m lm run boards/reverse-a-list.man --input "16 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 1 -1000000 16 -1 -2 -3 -4 -5 -6 -7 -8 -9 -10 -11 -12 -13 -14 -15 1000000"
+```
+
+Matrix Multiply `V1` replays with `--case "2x2 warm up"`.
+
 ### Triangle (practice) · [TRACE.md](littleman/runs/triangle/TRACE.md) · accepted
 
 A rehearsal of the board workflow on the ungraded task. The board computes n(n+1)/2 in 13 ticks for any n. It passed public 6/6 and held-out 40/40, and the board-verifier found no break. There were zero human interventions after the launch.
@@ -175,4 +189,5 @@ A rehearsal of the board workflow on the ungraded task. The board computes n(n+1
 - **Check the agent chose:** the largest product, 16×16×16, timed separately with B all positive and all negative (`V18`). It also ran held-out seed 404 (`V3`, 40 cases: 2×2×2, all 99, all −99, mixed signs, zero rows, identity). The board-verifier ran 84 cases of its own, including sums equal to the board's marker constants −1000 and −2000 (`V5`–`V17`).
 - **Result it observed:** the worst case takes 517,035 ticks, 10.34% of the cap. Public 7/7 (`V2`), held-out 40/40, and no break from the verifier. The agent also found a fault in its own evidence. The tick-budget run and a background held-out run overlapped and were both recorded as `V3`, so the tick-budget output had no file of its own.
 - **Decision it made next:** it did not edit the plugin, because that needs a human. It kept `V3` as the held-out run and re-ran the tick budget alone as `V18` (`D2`). It then accepted with zero retries (`D3`). Plugin 0.1.4 fixes the clash: `runlog.py verify` now reserves each `V` id when the run starts.
+- **Erratum in the trace:** `D3` cites `V3`, and the renderer resolves it to the first record with that id, the tick-budget run (`E71`). The held-out evidence is `E87`, whose output is `verify/V3.txt`. The budget evidence is `E134`, with output `verify/V18.txt`. Since 0.1.5 the trace marks an id shared by several records as ambiguous and lists them all. The verdict line, written by the agent, says "zero human interventions", but `E28` below is one message.
 - **Human interventions:** one message, «продовжуй» ("continue"), sent on 17 Dec to resume the session after it paused overnight (`E28`). It carried no hint or edit.

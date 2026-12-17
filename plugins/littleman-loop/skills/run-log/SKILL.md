@@ -24,7 +24,7 @@ Hooks write to the task named in `runs/CURRENT`. Before `start`, they write to `
 
 | When | Command |
 |---|---|
-| A task begins | `RUNLOG start <task> --brief <path> --goal "<done means…>"` |
+| A task begins | `RUNLOG start <task> --brief <path> --goal "<done means…>"`  If the task already has a recorded run, this one goes to `runs/<task>-run2/` (then `-run3`…); use that folder for its status and trace. |
 | You enter a phase | `RUNLOG phase <inspect\|plan\|implement\|check\|decide> --note "…"` |
 | You choose something that matters (a design, a retry, an escalation, acceptance) | `RUNLOG decision --choice "…" --because "<what you observed>" --evidence E12,V3 --alternatives "…"` |
 | Any acceptance check | `RUNLOG verify --board <path> --label "…" -- <command>`. It keeps the full output and a copy of the exact board, and passes the exit status through. |
