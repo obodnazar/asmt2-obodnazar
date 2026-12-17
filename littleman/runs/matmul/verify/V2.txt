@@ -1,0 +1,13 @@
+$ uv run lm cases boards/matmul.man --task matmul
+# board littleman/boards/matmul.man sha256 bb8d59a79b6fcac6950f61d82bf6be8ea155fcb5a7dffb7a85cab249cec1a04f
+# exit 0
+
+PASS  matmul / 2x2 warm up  (1 round(s), 3179 ticks)
+PASS  matmul / non-square 2x3x2  (1 round(s), 4315 ticks)
+PASS  matmul / identity  (1 round(s), 14091 ticks)
+PASS  matmul / 16x16x16 full size  (1 round(s), 505899 ticks)
+PASS  matmul / skinny 16x2x16  (1 round(s), 87699 ticks)
+PASS  matmul / negative heavy  (1 round(s), 23663 ticks)
+PASS  matmul / max magnitude 7x5x9  (1 round(s), 51393 ticks)
+7/7 passed · largest tick count 505899 (10.12% of cap 5000000)
+

@@ -1,0 +1,8 @@
+$ uv run lm cases boards/matmul.man --task matmul --cases cases/verifier/matmul-6.json
+# board littleman/boards/matmul.man sha256 bb8d59a79b6fcac6950f61d82bf6be8ea155fcb5a7dffb7a85cab249cec1a04f
+# exit 0
+
+PASS  matmul / V6 16x16x16 cancelling  (1 round(s), 510891 ticks)
+PASS  matmul / V6b 3x16x3 swing  (1 round(s), 32705 ticks)
+2/2 passed · largest tick count 510891 (10.22% of cap 5000000)
+

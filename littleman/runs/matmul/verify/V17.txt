@@ -1,0 +1,16 @@
+$ uv run lm cases boards/matmul.man --task matmul --cases cases/verifier/matmul-12.json
+# board littleman/boards/matmul.man sha256 bb8d59a79b6fcac6950f61d82bf6be8ea155fcb5a7dffb7a85cab249cec1a04f
+# exit 0
+
+PASS  matmul / V12a products -1000 -2000 2000 1000  (1 round(s), 3143 ticks)
+PASS  matmul / V12b partial sums -1000,-2000,-3000  (1 round(s), 5355 ticks)
+PASS  matmul / V12 targets -1000 -2000  (1 round(s), 19059 ticks)
+PASS  matmul / V12 targets 1000 2000  (1 round(s), 19083 ticks)
+PASS  matmul / V12 targets 20000 -20000  (1 round(s), 19071 ticks)
+PASS  matmul / V12 targets 32768 -32768  (1 round(s), 19071 ticks)
+PASS  matmul / V12 targets 65536 -65536  (1 round(s), 19071 ticks)
+PASS  matmul / V12 targets 131072 -131072  (1 round(s), 19071 ticks)
+PASS  matmul / V12 targets 131071 -131073  (1 round(s), 19071 ticks)
+PASS  matmul / V12 targets 0 -1  (1 round(s), 18699 ticks)
+10/10 passed · largest tick count 19083 (0.38% of cap 5000000)
+

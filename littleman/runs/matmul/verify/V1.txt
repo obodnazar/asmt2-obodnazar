@@ -1,0 +1,6 @@
+$ uv run lm case boards/matmul.man --task matmul --case 2x2 warm up
+# board littleman/boards/matmul.man sha256 bb8d59a79b6fcac6950f61d82bf6be8ea155fcb5a7dffb7a85cab249cec1a04f
+# exit 0
+
+PASS  matmul / 2x2 warm up  (1 round(s), 3179 ticks)
+

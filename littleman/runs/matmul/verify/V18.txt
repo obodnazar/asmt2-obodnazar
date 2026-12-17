@@ -1,0 +1,8 @@
+$ uv run lm cases boards/matmul.man --task matmul --cases cases/generated/matmul-max.json
+# board littleman/boards/matmul.man sha256 bb8d59a79b6fcac6950f61d82bf6be8ea155fcb5a7dffb7a85cab249cec1a04f
+# exit 0
+
+PASS  matmul / max 16x16x16, B all 99 (x>0 branch)  (1 round(s), 517035 ticks)
+PASS  matmul / max 16x16x16, B all -99 (x<=0 branch)  (1 round(s), 492459 ticks)
+2/2 passed · largest tick count 517035 (10.34% of cap 5000000)
+

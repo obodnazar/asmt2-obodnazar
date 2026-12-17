@@ -1,0 +1,10 @@
+$ uv run lm run boards/matmul.man --input 2 3 2 1 2 3 4 5 6 1 0 0 1 1 1
+# board littleman/boards/matmul.man sha256 bb8d59a79b6fcac6950f61d82bf6be8ea155fcb5a7dffb7a85cab249cec1a04f
+# exit 4
+
+output: 4 5 10 11
+output ticks: 3085 3183 4193 4291
+stop reason: tick-cap
+ticks: 4591
+detail: stalled: every live man is blocked and no pipe or I/O can move
+

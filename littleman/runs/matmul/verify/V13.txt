@@ -1,0 +1,8 @@
+$ uv run lm cases boards/matmul.man --task matmul --cases cases/verifier/matmul-9.json
+# board littleman/boards/matmul.man sha256 bb8d59a79b6fcac6950f61d82bf6be8ea155fcb5a7dffb7a85cab249cec1a04f
+# exit 0
+
+PASS  matmul / V9a 9x16x9 all -99 * -99  (1 round(s), 178649 ticks)
+PASS  matmul / V9b 16x16x16 row/col identity-ish  (1 round(s), 492459 ticks)
+2/2 passed · largest tick count 492459 (9.85% of cap 5000000)
+

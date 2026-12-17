@@ -1,0 +1,7 @@
+$ uv run lm cases boards/matmul.man --task matmul --cases cases/verifier/matmul-5.json
+# board littleman/boards/matmul.man sha256 bb8d59a79b6fcac6950f61d82bf6be8ea155fcb5a7dffb7a85cab249cec1a04f
+# exit 0
+
+PASS  matmul / V5 16x16x16 checker +-156816  (1 round(s), 504747 ticks)
+1/1 passed · largest tick count 504747 (10.09% of cap 5000000)
+

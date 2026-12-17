@@ -1,0 +1,10 @@
+$ uv run lm cases boards/matmul.man --task matmul --cases cases/verifier/matmul-8.json
+# board littleman/boards/matmul.man sha256 bb8d59a79b6fcac6950f61d82bf6be8ea155fcb5a7dffb7a85cab249cec1a04f
+# exit 0
+
+PASS  matmul / V8a 2x2x2 extremes  (1 round(s), 3155 ticks)
+PASS  matmul / V8b 2x2x2 single  (1 round(s), 3131 ticks)
+PASS  matmul / V8c 16x16x16 random  (1 round(s), 504939 ticks)
+PASS  matmul / V8d 16x16x16 sparse last  (1 round(s), 492459 ticks)
+4/4 passed · largest tick count 504939 (10.10% of cap 5000000)
+
