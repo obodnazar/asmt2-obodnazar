@@ -1,6 +1,6 @@
 # Module 6 · Littleman
 
-Individual assignment repository of Nazar Obod (`obodnazar`). It holds:
+Individual assignment repository of Nazar Obod (`obodnazar`). It is submitted from [`obodnazar/asmt2-obodnazar`](https://github.com/obodnazar/asmt2-obodnazar), a private repository, because no `asmt2-obodnazar` repository existed in the `KSE-AI-Agentic-School` organization. The brief still names the organization path. It holds:
 - the brief: [assignment brief](littleman/ai-coding-workflow-assignment.md), with [the HTML guide](littleman/littleman-assignment.html);
 - the [public test cases](littleman/littleman-public-cases.json).
 
@@ -23,7 +23,7 @@ You need Claude Code 2.1.x and Python 3.9+ on `PATH`; the hooks call `python3`.
 From a fresh clone:
 
 ```bash
-git clone https://github.com/KSE-AI-Agentic-School/asmt2-obodnazar.git asmt2-target
+git clone https://github.com/obodnazar/asmt2-obodnazar.git asmt2-target
 ```
 
 ```bash
