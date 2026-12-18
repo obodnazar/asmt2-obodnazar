@@ -117,7 +117,7 @@ Without `uv sync`, every command also runs as `PYTHONPATH=src python3 -m lm …`
 | 4 | `tick-cap` (default 5,000,000; `--max-ticks N`) |
 | 5 | `unsupported:display` |
 
-The interpreter was compared with the official contest editor on 10 probe boards. All of them match exactly: [`littleman/conformance/README.md`](littleman/conformance/README.md).
+The interpreter was compared with the official contest editor on 11 probe boards: 10 on 15 December, and `consecutive-send`, added after the Codex review, on 17 December. All of them match on output values, output ticks, end tick and how the run ended: [`littleman/conformance/README.md`](littleman/conformance/README.md).
 
 ## Run the public cases
 
@@ -174,7 +174,7 @@ A rehearsal of the board workflow on the ungraded task. The board computes n(n+1
 
 - **Check the agent chose:** apart from public (`V2`) and held-out seed 202 (`V3`, 40 cases including n = 1, n = 16, ±10⁶ and repeated rounds), it fed all three rounds of a case at once (`V5`). If the board read one value too many or left anything in its storage ring, the outputs of the rounds would run together.
 - **Result it observed:** the output was exactly the three reversals in sequence. Each round consumes n + 1 values and the ring is empty between rounds. The largest input takes 7,250 ticks, 0.14% of the cap (`V4`). The board-verifier wrote 10 cases of its own and found no break (`V6`–`V9`). It flagged that the ring's margin depends on how a full pipe shifts (language.md OPEN 1).
-- **Decision it made next:** accept (`D2`). The agent answered the verifier's caveat with the `pipe-burst` probe, which the contest editor confirmed in the runner task. It recorded that the ring still works at n = 25, 9 values beyond the limit (`V11`).
+- **Decision it made next:** accept (`D2`). The agent answered the verifier's caveat with the `pipe-burst` probe, which matched the contest editor in the runner task. That probe does not in fact separate the two shift rules (Codex review, finding 2). The `consecutive-send` probe does, and the editor confirmed the rule the board relies on in the runner's second run (`runner-run2` `E168`). It recorded that the ring still works at n = 25, 9 values beyond the limit (`V11`).
 - **Human interventions:** none after the launch command.
 
 ### Memory · [TRACE.md](littleman/runs/memory/TRACE.md) · accepted
